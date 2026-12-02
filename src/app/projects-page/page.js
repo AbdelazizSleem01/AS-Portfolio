@@ -74,30 +74,39 @@ const PageOfProjects = () => {
 
   if (loading) {
     return (
-      <motion.div
-        className="flex flex-col items-center justify-center h-screen gap-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-      >
-        <motion.div
-          className="w-12 h-12 border-4 border-t-4 border-primary rounded-full"
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-        />
-        <motion.span
-          className="text-primary text-lg"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          Loading Projects...
-        </motion.span>
-      </motion.div>
+      <div className="min-h-screen bg-base-100 mt-16 px-4 py-12">
+        <div className="container mx-auto">
+          <div className="h-10 w-56 mx-auto bg-base-300 animate-pulse rounded-lg mb-10" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="rounded-2xl border border-base-300 bg-base-200/50 overflow-hidden">
+                <div className="h-52 w-full bg-base-300 animate-pulse" />
+                <div className="p-5 space-y-3">
+                  <div className="h-6 w-2/3 bg-base-300 animate-pulse rounded" />
+                  <div className="h-4 w-full bg-base-300 animate-pulse rounded" />
+                  <div className="h-4 w-4/5 bg-base-300 animate-pulse rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     );
   }
 
   if (error) {
-    return <div className="text-center text-error mt-10">Error: {error}</div>;
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-center px-4">
+        <p className="text-error text-lg">Error: {error}</p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="btn btn-primary btn-sm text-white"
+        >
+          Retry
+        </button>
+      </div>
+    );
   }
 
   return (

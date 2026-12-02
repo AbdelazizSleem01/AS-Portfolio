@@ -42,6 +42,9 @@ const chatMessageSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
+chatMessageSchema.index({ sessionId: 1, createdAt: -1 });
+chatMessageSchema.index({ isQuestion: 1, status: 1, createdAt: -1 });
+
 const ChatMessage = mongoose.models.ChatMessage || mongoose.model('ChatMessage', chatMessageSchema);
 
 export default ChatMessage;

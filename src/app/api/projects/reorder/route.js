@@ -1,29 +1,41 @@
 import { NextResponse } from "next/server";
 import connectDB from "../../../../../lib/mongodb";
 import Project from "../../../../../models/Project";
+import { requireAdmin, isValidObjectId } from "../../../../../lib/security";
+import { CACHE_TAGS, invalidateCache } from "../../../../../lib/cache";
 
 export async function PUT(req) {
-    try {
-        const { projects } = await req.json();
+  const denied = await requireAdmin();
+  if (denied) return denied;
 
-        if (!Array.isArray(projects)) {
-            throw new Error("Invalid projects data");
-        }
+  try {
+    const { projects } = await req.json();
 
-        await connectDB();
-
-        // Bulk update projects order
-        const updatePromises = projects.map((project, index) =>
-            Project.findByIdAndUpdate(project._id, { order: index })
-        );
-
-        await Promise.all(updatePromises);
-
-        return NextResponse.json({ message: "Projects reordered successfully" });
-    } catch (error) {
-        return NextResponse.json(
-            { error: error.message || "Failed to reorder projects" },
-            { status: 500 }
-        );
+    if (!Array.isArray(projects) || projects.length > 200) {
+      return NextResponse.json({ error: "Invalid projects data" }, { status: 400 });
     }
+
+    await connectDB();
+
+    const ops = projects
+      .filter((p) => p && isValidObjectId(p._id))
+      .map((project, index) => ({
+        updateOne: {
+          filter: { _id: project._id },
+          update: { $set: { order: index } },
+        },
+      }));
+
+    if (ops.length > 0) {
+      await Project.bulkWrite(ops);
+    }
+
+    invalidateCache(CACHE_TAGS.PROJECTS);
+    return NextResponse.json({ message: "Projects reordered successfully" });
+  } catch (error) {
+    return NextResponse.json(
+      { error: "Failed to reorder projects" },
+      { status: 500 }
+    );
+  }
 }

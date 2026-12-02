@@ -1,14 +1,23 @@
 import connectDB from "../../../../../lib/mongodb";
 import Contact from "../../../../../models/Contact";
 import nodemailer from "nodemailer";
+import {
+  requireAdmin,
+  isValidObjectId,
+  invalidIdResponse,
+} from "../../../../../lib/security";
 
 export async function PATCH(request, { params }) {
-  const { id } = params;
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
+  const { id } = await params;
+  if (!isValidObjectId(id)) return invalidIdResponse("contact ID");
   await connectDB();
 
   const { response: reply } = await request.json();
 
-  if (!reply) {
+  if (!reply || typeof reply !== "string" || !reply.trim()) {
     return new Response(
       JSON.stringify({ message: "Response text is required" }),
       { status: 422, headers: { "Content-Type": "application/json" } }
@@ -36,9 +45,6 @@ export async function PATCH(request, { params }) {
         pass: process.env.EMAIL_PASS,
       },
       secure: true,
-      tls: {
-        rejectUnauthorized: false,
-      },
     });
 
     const mailOptions = {

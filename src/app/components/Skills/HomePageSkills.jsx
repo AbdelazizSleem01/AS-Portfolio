@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { motion, AnimatePresence } from "framer-motion";
@@ -101,9 +102,9 @@ export default function HomePageSkills() {
                         whileHover={{ scale: 1.05 }}
                     >
                         <Code className="text-4xl text-primary" />
-                        <h1 className="text-4xl lg:text-5xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                        <h2 className="text-4xl lg:text-5xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
                             Tech Stack & Skills
-                        </h1>
+                        </h2>
                     </motion.div>
                     <p className="text-xl text-base-content/70 max-w-2xl mx-auto">
                         Technologies and tools I use to bring ideas to life
@@ -163,9 +164,12 @@ export default function HomePageSkills() {
                                                     transition={{ duration: 0.6, ease: "easeInOut" }}
                                                 >
                                                     <div className="w-20 h-20 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-2xl flex items-center justify-center p-4 group-hover:from-primary/20 group-hover:to-secondary/20 transition-all duration-300">
-                                                        <img
-                                                            src={skill.imageUrl}
+                                                        <Image
+                                                            src={skill.imageUrl || "/imgs/Logo.png"}
                                                             alt={skill.name}
+                                                            width={48}
+                                                            height={48}
+                                                            sizes="48px"
                                                             className="w-12 h-12 object-contain filter group-hover:brightness-110 transition-all duration-300"
                                                         />
                                                     </div>

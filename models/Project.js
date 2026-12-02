@@ -26,6 +26,9 @@ const projectSchema = new mongoose.Schema({
   order: { type: Number, default: 0 },
 }, { timestamps: true });
 
+projectSchema.index({ order: 1, createdAt: -1 });
+projectSchema.index({ category: 1 });
+
 const Project = mongoose.models.Project || mongoose.model('Project', projectSchema);
 
 export default Project;

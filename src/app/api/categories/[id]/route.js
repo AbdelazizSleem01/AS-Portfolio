@@ -1,14 +1,25 @@
 import { NextResponse } from "next/server";
 import connectDB from "../../../../../lib/mongodb";
 import Category from "../../../../../models/Category";
+import {
+  requireAdmin,
+  isValidObjectId,
+  invalidIdResponse,
+} from "../../../../../lib/security";
+import {
+  CACHE_TAGS,
+  LONG_PUBLIC_CACHE_HEADERS,
+  invalidateCache,
+} from "../../../../../lib/cache";
 
 // GET a single category by ID
 export async function GET(req, { params }) {
   try {
-    await connectDB();
     const { id } = await params;
+    if (!isValidObjectId(id)) return invalidIdResponse("category ID");
 
-    const category = await Category.findById(id);
+    await connectDB();
+    const category = await Category.findById(id).lean();
 
     if (!category) {
       return NextResponse.json(
@@ -17,10 +28,13 @@ export async function GET(req, { params }) {
       );
     }
 
-    return NextResponse.json({ category }, { status: 200 });
+    return NextResponse.json(
+      { category },
+      { status: 200, headers: LONG_PUBLIC_CACHE_HEADERS }
+    );
   } catch (error) {
     return NextResponse.json(
-      { error: error.message || "Failed to fetch category" },
+      { error: "Failed to fetch category" },
       { status: 500 }
     );
   }
@@ -28,12 +42,17 @@ export async function GET(req, { params }) {
 
 // PUT (update) a category by ID
 export async function PUT(req, { params }) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
+    const { id } = await params;
+    if (!isValidObjectId(id)) return invalidIdResponse("category ID");
+
     await connectDB();
-    const { id } = params;
     const { name } = await req.json();
 
-    if (!name) {
+    if (!name || typeof name !== "string" || !name.trim()) {
       return NextResponse.json(
         { error: "Category name is required." },
         { status: 400 }
@@ -42,7 +61,7 @@ export async function PUT(req, { params }) {
 
     const updatedCategory = await Category.findByIdAndUpdate(
       id,
-      { name },
+      { name: name.trim().slice(0, 100) },
       { new: true }
     );
 
@@ -53,13 +72,14 @@ export async function PUT(req, { params }) {
       );
     }
 
+    invalidateCache(CACHE_TAGS.CATEGORIES, CACHE_TAGS.PROJECTS);
     return NextResponse.json(
       { message: "Category updated successfully.", category: updatedCategory },
       { status: 200 }
     );
   } catch (error) {
     return NextResponse.json(
-      { error: error.message || "Failed to update category" },
+      { error: "Failed to update category" },
       { status: 500 }
     );
   }
@@ -67,9 +87,14 @@ export async function PUT(req, { params }) {
 
 // DELETE a category by ID
 export async function DELETE(req, { params }) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
+    const { id } = await params;
+    if (!isValidObjectId(id)) return invalidIdResponse("category ID");
+
     await connectDB();
-    const { id } = params;
     const deletedCategory = await Category.findByIdAndDelete(id);
 
     if (!deletedCategory) {
@@ -79,13 +104,14 @@ export async function DELETE(req, { params }) {
       );
     }
 
+    invalidateCache(CACHE_TAGS.CATEGORIES, CACHE_TAGS.PROJECTS);
     return NextResponse.json(
       { message: "Category deleted successfully." },
       { status: 200 }
     );
   } catch (error) {
     return NextResponse.json(
-      { error: error.message || "Failed to delete category" },
+      { error: "Failed to delete category" },
       { status: 500 }
     );
   }

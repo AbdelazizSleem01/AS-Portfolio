@@ -8,8 +8,13 @@ import Post from "../../../../models/Post";
 import Contact from "../../../../models/Contact";
 import ChatMessage from "../../../../models/ChatMessage";
 import Experience from "../../../../models/Experience";
+import { requireAdmin } from "../../../../lib/security";
+import { PRIVATE_NO_STORE_HEADERS } from "../../../../lib/cache";
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     await connectDB();
 
@@ -109,7 +114,7 @@ export async function GET() {
         },
       }),
       {
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...PRIVATE_NO_STORE_HEADERS },
       }
     );
   } catch (error) {

@@ -4,17 +4,26 @@ import { put } from "@vercel/blob";
 import Skill from "../../../../models/Skills";
 import Subscription from "../../../../models/Subscription";
 import nodemailer from "nodemailer";
+import { requireAdmin, validateImageFile } from "../../../../lib/security";
+import {
+  CACHE_TAGS,
+  LONG_PUBLIC_CACHE_HEADERS,
+  cachedQuery,
+  invalidateCache,
+} from "../../../../lib/cache";
 
 export async function POST(req) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const formData = await req.formData();
     const name = formData.get("name");
     const imageFile = formData.get("image");
 
-    if (!imageFile) {
-      throw new Error(
-        "Image upload failed. Make sure an image file is provided."
-      );
+    const check = validateImageFile(imageFile);
+    if (!check.valid) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
     }
 
     const imageBuffer = await imageFile.arrayBuffer();
@@ -28,20 +37,19 @@ export async function POST(req) {
       }
     );
 
-    // Save to MongoDB
     await connectDB();
     const newSkill = await Skill.create({
       name,
       imageUrl,
     });
 
+    invalidateCache(CACHE_TAGS.SKILLS);
     const response = NextResponse.json(
       { message: "Skill Created Successfully", Skill: newSkill },
       { status: 201 }
     );
 
-    // Send email notifications
-    sendNotifications().catch((error) => {});
+    sendNotifications().catch(() => {});
 
     return response;
   } catch (error) {
@@ -193,17 +201,21 @@ const sendNotifications = async () => {
   } catch (error) {}
 };
 
-// GET function (unchanged)
-export async function GET(req) {
+export async function GET() {
   try {
-    await connectDB();
+    const skills = await cachedQuery(
+      ["skills-list"],
+      async () => {
+        await connectDB();
+        return Skill.find({}).limit(100).lean();
+      },
+      { tags: [CACHE_TAGS.SKILLS], revalidate: 600 }
+    );
 
-    const skills = await Skill.find({});
-
-    return NextResponse.json(skills);
+    return NextResponse.json(skills, { headers: LONG_PUBLIC_CACHE_HEADERS });
   } catch (error) {
     return NextResponse.json(
-      { error: error.message || "Failed to fetch skills" },
+      { error: "Failed to fetch skills" },
       { status: 500 }
     );
   }

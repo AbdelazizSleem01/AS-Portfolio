@@ -1,21 +1,36 @@
 import { NextResponse } from "next/server";
-import { put, del } from "@vercel/blob"; // Import Vercel Blob methods
+import { put, del } from "@vercel/blob";
 import connectDB from "../../../../../lib/mongodb";
 import Skill from "../../../../../models/Skills";
 import nodemailer from "nodemailer";
 import Subscription from "../../../../../models/Subscription";
+import {
+  requireAdmin,
+  isValidObjectId,
+  invalidIdResponse,
+  validateImageFile,
+} from "../../../../../lib/security";
+import {
+  CACHE_TAGS,
+  LONG_PUBLIC_CACHE_HEADERS,
+  invalidateCache,
+} from "../../../../../lib/cache";
 
 export async function GET(req, { params }) {
   try {
     const { id } = await params;
-    await connectDB();
+    if (!isValidObjectId(id)) return invalidIdResponse("skill ID");
 
-    const skill = await Skill.findById(id);
+    await connectDB();
+    const skill = await Skill.findById(id).lean();
     if (!skill) {
       return NextResponse.json({ error: "Skill not found" }, { status: 404 });
     }
 
-    return NextResponse.json(skill, { status: 200 });
+    return NextResponse.json(skill, {
+      status: 200,
+      headers: LONG_PUBLIC_CACHE_HEADERS,
+    });
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch skill" },
@@ -25,8 +40,13 @@ export async function GET(req, { params }) {
 }
 
 export async function PUT(req, { params }) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
+    if (!isValidObjectId(id)) return invalidIdResponse("skill ID");
+
     await connectDB();
 
     const formData = await req.formData();
@@ -35,14 +55,18 @@ export async function PUT(req, { params }) {
 
     const updateData = { name };
 
-    if (imageFile) {
-      // Upload new image to Vercel Blob
+    if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
+      const check = validateImageFile(imageFile);
+      if (!check.valid) {
+        return NextResponse.json({ error: check.error }, { status: 400 });
+      }
+
       const { url: imageUrl } = await put(
-        `SkillsImages/${Date.now()}-${imageFile.name}`, // Unique file path
-        Buffer.from(await imageFile.arrayBuffer()), // File content
+        `SkillsImages/${Date.now()}-${imageFile.name}`,
+        Buffer.from(await imageFile.arrayBuffer()),
         {
-          access: "public", // Make the file publicly accessible
-          contentType: imageFile.type, // Set the content type
+          access: "public",
+          contentType: imageFile.type,
         }
       );
 
@@ -57,13 +81,12 @@ export async function PUT(req, { params }) {
       return NextResponse.json({ error: "Skill not found" }, { status: 404 });
     }
 
-    // Respond immediately
+    invalidateCache(CACHE_TAGS.SKILLS);
     const response = NextResponse.json(
       { message: "Skill updated successfully", skill: updatedSkill },
       { status: 200 }
     );
 
-    // Send email notifications in the background
     setTimeout(() => {
       sendNotifications().catch(console.error);
     }, 0);
@@ -78,8 +101,13 @@ export async function PUT(req, { params }) {
 }
 
 export async function DELETE(req, { params }) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
+    if (!isValidObjectId(id)) return invalidIdResponse("skill ID");
+
     await connectDB();
     const skill = await Skill.findById(id);
 
@@ -87,20 +115,18 @@ export async function DELETE(req, { params }) {
       return NextResponse.json({ error: "Skill not found" }, { status: 404 });
     }
 
-    // Delete associated image from Vercel Blob
     if (skill.imageUrl) {
-      await del(skill.imageUrl); // Delete the file from Vercel Blob
+      await del(skill.imageUrl).catch(() => {});
     }
 
     await Skill.findByIdAndDelete(id);
+    invalidateCache(CACHE_TAGS.SKILLS);
 
-    // Respond immediately
     const response = NextResponse.json(
       { message: "Skill deleted successfully" },
       { status: 200 }
     );
 
-    // Send email notifications in the background
     setTimeout(() => {
       sendNotifications().catch(console.error);
     }, 0);

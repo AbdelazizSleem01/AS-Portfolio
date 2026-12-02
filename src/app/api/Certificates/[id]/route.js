@@ -1,14 +1,26 @@
 import { NextResponse } from "next/server";
-import { put, del } from "@vercel/blob"; // Import Vercel Blob methods
+import { put, del } from "@vercel/blob";
 import connectDB from "../../../../../lib/mongodb";
 import Certificate from "../../../../../models/Certificate";
+import {
+  requireAdmin,
+  isValidObjectId,
+  invalidIdResponse,
+  validateImageFile,
+} from "../../../../../lib/security";
+import {
+  CACHE_TAGS,
+  LONG_PUBLIC_CACHE_HEADERS,
+  invalidateCache,
+} from "../../../../../lib/cache";
 
 export async function GET(req, { params }) {
   try {
     const { id } = await params;
-    await connectDB();
+    if (!isValidObjectId(id)) return invalidIdResponse("certificate ID");
 
-    const certificate = await Certificate.findById(id);
+    await connectDB();
+    const certificate = await Certificate.findById(id).lean();
     if (!certificate) {
       return NextResponse.json(
         { error: "Certificate not found" },
@@ -16,7 +28,10 @@ export async function GET(req, { params }) {
       );
     }
 
-    return NextResponse.json(certificate, { status: 200 });
+    return NextResponse.json(certificate, {
+      status: 200,
+      headers: LONG_PUBLIC_CACHE_HEADERS,
+    });
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch Certificate" },
@@ -26,8 +41,13 @@ export async function GET(req, { params }) {
 }
 
 export async function PUT(req, { params }) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
+    if (!isValidObjectId(id)) return invalidIdResponse("certificate ID");
+
     await connectDB();
 
     const formData = await req.formData();
@@ -36,7 +56,6 @@ export async function PUT(req, { params }) {
 
     const updateData = { title };
 
-    // Fetch the existing certificate to check for old image
     const existingCertificate = await Certificate.findById(id);
     if (!existingCertificate) {
       return NextResponse.json(
@@ -45,8 +64,12 @@ export async function PUT(req, { params }) {
       );
     }
 
-    // Handle Image Upload to Vercel Blob
-    if (imageFile) {
+    if (imageFile && typeof imageFile !== "string" && imageFile.size > 0) {
+      const check = validateImageFile(imageFile);
+      if (!check.valid) {
+        return NextResponse.json({ error: check.error }, { status: 400 });
+      }
+
       const { url: imageUrl } = await put(
         `CertificatesImages/${Date.now()}-${imageFile.name}`,
         Buffer.from(await imageFile.arrayBuffer()),
@@ -59,17 +82,17 @@ export async function PUT(req, { params }) {
       updateData.imageUrl = imageUrl;
 
       if (existingCertificate.imageUrl) {
-        await del(existingCertificate.imageUrl);
+        await del(existingCertificate.imageUrl).catch(() => {});
       }
     }
 
-    // Update the certificate in MongoDB
     const updatedCertificate = await Certificate.findByIdAndUpdate(
       id,
       updateData,
       { new: true }
     );
 
+    invalidateCache(CACHE_TAGS.CERTIFICATES);
     return NextResponse.json(
       {
         message: "Certificate updated successfully",
@@ -86,11 +109,15 @@ export async function PUT(req, { params }) {
 }
 
 export async function DELETE(req, { params }) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
+    if (!isValidObjectId(id)) return invalidIdResponse("certificate ID");
+
     await connectDB();
 
-    // Fetch the certificate to check for associated image
     const deletedCertificate = await Certificate.findByIdAndDelete(id);
 
     if (!deletedCertificate) {
@@ -100,11 +127,11 @@ export async function DELETE(req, { params }) {
       );
     }
 
-    // Delete the associated image from Vercel Blob
     if (deletedCertificate.imageUrl) {
-      await del(deletedCertificate.imageUrl);
+      await del(deletedCertificate.imageUrl).catch(() => {});
     }
 
+    invalidateCache(CACHE_TAGS.CERTIFICATES);
     return NextResponse.json(
       { message: "Certificate deleted successfully" },
       { status: 200 }

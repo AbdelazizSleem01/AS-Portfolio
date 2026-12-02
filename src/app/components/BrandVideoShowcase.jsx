@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCurrentTheme } from "@/utils/useCurrentTheme";
 import {
@@ -23,9 +24,18 @@ const BrandVideoShowcase = ({ autoScrollToId = "brand-video" }) => {
   const [isMuted, setIsMuted] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMuted, setModalMuted] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
   const [progress, setProgress] = useState(0);
 
   const logoSrc = theme === "dark" ? "/new-logo.png" : "/red-logo.png";
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -81,6 +91,8 @@ const BrandVideoShowcase = ({ autoScrollToId = "brand-video" }) => {
     }
   };
 
+  if (!isDesktop) return null;
+
   return (
     <section id={autoScrollToId} className="hidden md:block w-full py-16 bg-base-100 relative overflow-hidden">
       {/* Dynamic Background Glow Effects */}
@@ -105,7 +117,7 @@ const BrandVideoShowcase = ({ autoScrollToId = "brand-video" }) => {
           transition={{ duration: 0.6 }}
         >
           <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-semibold mb-4 shadow-sm">
-            <img src={logoSrc} alt="AS Logo" className="w-6 h-6 object-contain" />
+            <Image src={logoSrc} alt="AS Logo" width={24} height={24} sizes="24px" className="w-6 h-6 object-contain" />
             <span>AS Software Solutions</span>
             <FiZap className="text-secondary animate-pulse" />
           </div>
@@ -130,7 +142,7 @@ const BrandVideoShowcase = ({ autoScrollToId = "brand-video" }) => {
                 <span className="w-3 h-3 rounded-full bg-yellow-500/80 inline-block" />
                 <span className="w-3 h-3 rounded-full bg-green-500/80 inline-block" />
                 <div className="flex items-center gap-2 ml-3 text-xs text-gray-300 font-mono">
-                  <img src={logoSrc} alt="AS Logo" className="w-5 h-5 object-contain" />
+                  <Image src={logoSrc} alt="AS Logo" width={20} height={20} sizes="20px" className="w-5 h-5 object-contain" />
                   <span>AS-Software-Solutions.mp4</span>
                 </div>
               </div>
@@ -156,7 +168,7 @@ const BrandVideoShowcase = ({ autoScrollToId = "brand-video" }) => {
                 loop
                 muted={isMuted}
                 playsInline
-                preload="auto"
+                preload="metadata"
               />
 
               {/* Gradient Overlay for Controls readability */}

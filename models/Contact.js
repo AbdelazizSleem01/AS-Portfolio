@@ -27,5 +27,7 @@ const ContactSchema = new mongoose.Schema({
   },
 });
 
+ContactSchema.index({ createdAt: -1 });
+
 // Prevent model overwrite in development
 export default mongoose.models.Contact || mongoose.model('Contact', ContactSchema);

@@ -1,6 +1,7 @@
 "use client";
 import { CodeXmlIcon, Menu, X } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -129,12 +130,14 @@ function Navbar() {
           title="Abdelaziz Sleem Logo"
           className="flex items-center gap-2 text-lg sm:text-xl font-semibold text-primary group"
         >
-          <motion.img
+          <Image
             src={theme === "dark" ? "/new-logo.png" : "/red-logo.png"}
             alt="Abdelaziz Sleem Logo"
-            className="w-10 h-10 sm:w-16 sm:h-16 object-contain filter drop-shadow"
-            whileHover={{ scale: 1.1, rotate: 5 }}
-            transition={{ duration: 0.3 }}
+            width={64}
+            height={42}
+            sizes="(max-width: 640px) 40px, 64px"
+            priority
+            className="w-10 h-10 sm:w-16 sm:h-16 object-contain filter drop-shadow transition-transform duration-300 group-hover:scale-110"
           />
           <span className="hidden sm:inline whitespace-nowrap">Abdelaziz Sleem</span>
         </Link>

@@ -224,11 +224,13 @@ const HomePageProjects = () => {
                         href={project.liveLink}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`View live demo of ${project.title}`}
+                        title={`Live demo: ${project.title}`}
                         className="bg-primary/90 text-white p-2 rounded-lg backdrop-blur-sm hover:bg-primary transition-colors"
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
                       >
-                        <FiExternalLink className="w-4 h-4" />
+                        <FiExternalLink className="w-4 h-4" aria-hidden="true" />
                       </motion.a>
                     )}
                     {project.githubLink && project.githubLink.trim() !== "" && (
@@ -236,11 +238,13 @@ const HomePageProjects = () => {
                         href={project.githubLink}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`View GitHub repository for ${project.title}`}
+                        title={`GitHub: ${project.title}`}
                         className="bg-base-300/90 text-base-content p-2 rounded-lg backdrop-blur-sm hover:bg-base-300 transition-colors"
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
                       >
-                        <FiGithub className="w-4 h-4" />
+                        <FiGithub className="w-4 h-4" aria-hidden="true" />
                       </motion.a>
                     )}
                   </div>

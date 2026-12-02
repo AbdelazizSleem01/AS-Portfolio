@@ -3,6 +3,16 @@ import { put, del } from "@vercel/blob";
 import connectDB from "../../../../../lib/mongodb";
 import Project from "../../../../../models/Project";
 import sanitizeHtml from "sanitize-html";
+import {
+  requireAdmin,
+  isValidObjectId,
+  invalidIdResponse,
+} from "../../../../../lib/security";
+import {
+  CACHE_TAGS,
+  PUBLIC_CACHE_HEADERS,
+  invalidateCache,
+} from "../../../../../lib/cache";
 
 // Configuration constants
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -13,13 +23,15 @@ const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/webm"];
 export async function GET(req, { params }) {
   try {
     const { id } = await params;
+    if (!isValidObjectId(id)) return invalidIdResponse("project ID");
+
     await connectDB();
 
     const project = await Project.findById(id).lean();
     if (!project)
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
 
-    return NextResponse.json(project);
+    return NextResponse.json(project, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch project" },
@@ -28,8 +40,12 @@ export async function GET(req, { params }) {
   }
 }
 export async function PUT(req, { params }) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
+    if (!isValidObjectId(id)) return invalidIdResponse("project ID");
     const formData = await req.formData();
 
     // Validate required fields
@@ -278,6 +294,7 @@ export async function PUT(req, { params }) {
       new: true,
     });
 
+    invalidateCache(CACHE_TAGS.PROJECTS);
     return NextResponse.json(
       { message: "Project updated", project: updatedProject },
       { status: 200 }
@@ -293,8 +310,12 @@ export async function PUT(req, { params }) {
 // Delete
 
 export async function DELETE(req, { params }) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
+    if (!isValidObjectId(id)) return invalidIdResponse("project ID");
     await connectDB();
     const project = await Project.findById(id);
     if (!project)
@@ -325,6 +346,7 @@ export async function DELETE(req, { params }) {
     }
 
     await Project.findByIdAndDelete(id);
+    invalidateCache(CACHE_TAGS.PROJECTS);
     return NextResponse.json({ message: "Project deleted" });
   } catch (error) {
     return NextResponse.json(

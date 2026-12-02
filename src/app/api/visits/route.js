@@ -2,11 +2,59 @@ import { NextResponse } from 'next/server';
 import connectDB from '../../../../lib/mongodb';
 import Visit from '../../../../models/Visits';
 import rateLimit from '../../../../lib/rateLimit';
+import { requireAdmin } from '../../../../lib/security';
+import { PRIVATE_NO_STORE_HEADERS } from '../../../../lib/cache';
 
-const limiter = rateLimit({
-  interval: 60 * 1000,
-  uniqueTokenPerInterval: 500,
-});
+const postLimiter = rateLimit({ interval: 60 * 1000, uniqueTokenPerInterval: 500 });
+const getLimiter = rateLimit({ interval: 60 * 1000, uniqueTokenPerInterval: 200 });
+
+const BOT_UA_PATTERN =
+  /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|whatsapp|telegrambot|twitterbot|linkedinbot|slackbot|discordbot|headlesschrome|puppeteer|playwright|lighthouse|pagespeed|vercel-|uptimerobot|pingdom|curl\/|wget\/|python-requests|axios\/|node-fetch|go-http-client|postmanruntime/i;
+
+const ADMIN_PATH_PREFIXES = [
+  '/admin',
+  '/Dashboard',
+  '/addCategory',
+  '/addCertificate',
+  '/addExperience',
+  '/addHeader',
+  '/addProject',
+  '/addSkill',
+  '/allCategories',
+  '/allCertificates',
+  '/allExperiences',
+  '/allFeedbacks',
+  '/allHeaders',
+  '/allProjects',
+  '/allSkills',
+  '/blog/admin-posts',
+  '/blog/create-post-open',
+  '/contacts',
+  '/pending-questions',
+  '/Subscribe-Page',
+  '/updateCategory',
+  '/updateCertificates',
+  '/updateExperience',
+  '/updateHeader',
+  '/updateProject',
+  '/updateSkill',
+  '/visits',
+  '/sign-in',
+];
+
+const isAdminPath = (pathname) =>
+  ADMIN_PATH_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(prefix + '/')
+  );
+
+const safeDecode = (value) => {
+  if (!value) return '';
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
 
 const fetchWithTimeout = async (resource, options = {}) => {
   const { timeout = 3000 } = options;
@@ -27,13 +75,14 @@ const fetchWithTimeout = async (resource, options = {}) => {
 };
 
 const getFlagEmoji = (countryCode) => {
-  if (!countryCode || countryCode === 'Unknown') return '\u{1F30D}';
-  if (countryCode === 'Local') return '\u{1F3E0}';
+  if (!countryCode || countryCode === 'Unknown') return '🌍';
+  if (countryCode === 'Local') return '🏠';
+  if (!/^[A-Za-z]{2}$/.test(countryCode)) return '🌍';
 
   const codePoints = countryCode
     .toUpperCase()
     .split('')
-    .map((char) => 0x1F1E6 - 65 + char.charCodeAt(0));
+    .map((char) => 0x1f1e6 - 65 + char.charCodeAt(0));
 
   return String.fromCodePoint(...codePoints);
 };
@@ -41,9 +90,7 @@ const getFlagEmoji = (countryCode) => {
 const countryNameFormatter = new Intl.DisplayNames(['en'], { type: 'region' });
 
 const resolveCountryName = (country, countryCode) => {
-  if (country && country !== 'Unknown') {
-    return country;
-  }
+  if (country && country !== 'Unknown') return country;
 
   if (
     countryCode &&
@@ -71,23 +118,24 @@ const buildLocation = ({
   countryFlagEmoji,
   countryFlagImg,
 } = {}) => {
-  const normalizedCountryCode = countryCode && countryCode !== 'unknown'
-    ? countryCode.toUpperCase()
-    : 'Unknown';
+  const normalizedCountryCode =
+    countryCode && countryCode.toLowerCase() !== 'unknown'
+      ? countryCode.toUpperCase()
+      : 'Unknown';
 
   return {
     country: resolveCountryName(country, normalizedCountryCode),
-    city,
-    region,
+    city: city || 'Unknown',
+    region: region || 'Unknown',
     latitude: Number(latitude) || 0,
     longitude: Number(longitude) || 0,
     countryCode: normalizedCountryCode,
     countryFlagEmoji: countryFlagEmoji || getFlagEmoji(normalizedCountryCode),
-    countryFlagImg: countryFlagImg || (
-      normalizedCountryCode !== 'Unknown' && normalizedCountryCode !== 'Local'
+    countryFlagImg:
+      countryFlagImg ||
+      (normalizedCountryCode !== 'Unknown' && normalizedCountryCode !== 'Local'
         ? `https://flagcdn.com/w20/${normalizedCountryCode.toLowerCase()}.png`
-        : null
-    ),
+        : null),
   };
 };
 
@@ -116,35 +164,25 @@ const normalizeIp = (rawIp) => {
 
   let ip = rawIp.split(',')[0].trim();
 
-  if (ip.startsWith('::ffff:')) {
-    ip = ip.slice(7);
-  }
-
-  if (ip.startsWith('[') && ip.includes(']')) {
-    ip = ip.slice(1, ip.indexOf(']'));
-  }
-
-  if (/^\d{1,3}(\.\d{1,3}){3}:\d+$/.test(ip)) {
-    ip = ip.split(':')[0];
-  }
+  if (ip.startsWith('::ffff:')) ip = ip.slice(7);
+  if (ip.startsWith('[') && ip.includes(']')) ip = ip.slice(1, ip.indexOf(']'));
+  if (/^\d{1,3}(\.\d{1,3}){3}:\d+$/.test(ip)) ip = ip.split(':')[0];
 
   return ip || 'unknown';
 };
 
 const getClientIp = (request) => {
   const headerCandidates = [
+    request.headers.get('x-vercel-forwarded-for'),
+    request.headers.get('cf-connecting-ip'),
     request.headers.get('x-forwarded-for'),
     request.headers.get('x-real-ip'),
-    request.headers.get('cf-connecting-ip'),
-    request.headers.get('x-vercel-forwarded-for'),
     request.headers.get('x-client-ip'),
   ];
 
   for (const candidate of headerCandidates) {
     const ip = normalizeIp(candidate);
-    if (ip !== 'unknown') {
-      return ip;
-    }
+    if (ip !== 'unknown') return ip;
   }
 
   return 'unknown';
@@ -152,15 +190,13 @@ const getClientIp = (request) => {
 
 const getLocationFromHeaders = (request) => {
   const countryCode = request.headers.get('x-vercel-ip-country');
-  const countryName = request.headers.get('x-vercel-ip-country-name');
-  const region = request.headers.get('x-vercel-ip-country-region');
-  const city = request.headers.get('x-vercel-ip-city');
+  const countryName = safeDecode(request.headers.get('x-vercel-ip-country-name'));
+  const region = safeDecode(request.headers.get('x-vercel-ip-country-region'));
+  const city = safeDecode(request.headers.get('x-vercel-ip-city'));
   const latitude = request.headers.get('x-vercel-ip-latitude');
   const longitude = request.headers.get('x-vercel-ip-longitude');
 
-  if (!countryCode && !countryName) {
-    return null;
-  }
+  if (!countryCode && !countryName) return null;
 
   return buildLocation({
     country: countryName || 'Unknown',
@@ -174,27 +210,21 @@ const getLocationFromHeaders = (request) => {
 
 const hasMeaningfulLocation = (location) => {
   if (!location) return false;
-
   return Boolean(
     (location.country && location.country !== 'Unknown') ||
-    (location.countryCode && location.countryCode !== 'Unknown') ||
-    (location.city && location.city !== 'Unknown')
+      (location.countryCode && location.countryCode !== 'Unknown') ||
+      (location.city && location.city !== 'Unknown')
   );
 };
 
 const getLocationFromIpApi = async (ip) => {
-  const response = await fetchWithTimeout(`https://ipapi.co/${ip}/json/`, {
-    timeout: 3000,
+  const response = await fetchWithTimeout(`https://ipapi.co/${encodeURIComponent(ip)}/json/`, {
+    timeout: 2500,
   });
-
-  if (!response.ok) {
-    return null;
-  }
+  if (!response.ok) return null;
 
   const data = await response.json();
-  if (data.error || (!data.country_name && !data.country_code && !data.city)) {
-    return null;
-  }
+  if (data.error || (!data.country_name && !data.country_code && !data.city)) return null;
 
   return buildLocation({
     country: data.country_name || 'Unknown',
@@ -206,96 +236,79 @@ const getLocationFromIpApi = async (ip) => {
   });
 };
 
+const getLocationFromIpWhoIs = async (ip) => {
+  const response = await fetchWithTimeout(`https://ipwho.is/${encodeURIComponent(ip)}`, {
+    timeout: 2500,
+  });
+  if (!response.ok) return null;
+
+  const data = await response.json();
+  if (!data.success || (!data.country && !data.country_code)) return null;
+
+  return buildLocation({
+    country: data.country || 'Unknown',
+    city: data.city || 'Unknown',
+    region: data.region || 'Unknown',
+    latitude: data.latitude || 0,
+    longitude: data.longitude || 0,
+    countryCode: data.country_code || 'Unknown',
+  });
+};
+
 const getLocationFromIP = async (ip, request) => {
   try {
-    if (isPrivateOrLocalIp(ip)) {
-      return LOCAL_LOCATION;
-    }
+    if (isPrivateOrLocalIp(ip)) return LOCAL_LOCATION;
 
     const headerLocation = getLocationFromHeaders(request);
-    if (hasMeaningfulLocation(headerLocation)) {
-      return headerLocation;
-    }
+    if (hasMeaningfulLocation(headerLocation)) return headerLocation;
 
     try {
       const ipApiLocation = await getLocationFromIpApi(ip);
-      if (hasMeaningfulLocation(ipApiLocation)) {
-        return ipApiLocation;
-      }
-    } catch (error) {
-      console.warn('ipapi.co lookup failed:', error.message);
-    }
-  } catch (error) {
-    console.warn('IP lookup error:', error.message);
-  }
+      if (hasMeaningfulLocation(ipApiLocation)) return ipApiLocation;
+    } catch {}
+
+    try {
+      const ipWhoLocation = await getLocationFromIpWhoIs(ip);
+      if (hasMeaningfulLocation(ipWhoLocation)) return ipWhoLocation;
+    } catch {}
+  } catch {}
 
   return UNKNOWN_LOCATION;
 };
 
+// Accurate UA parsing: check specific browsers/OSes BEFORE generic Chrome/Safari/Linux/macOS
 const parseUserAgent = (userAgent = '') => {
   const ua = userAgent.toLowerCase();
 
   let device = 'desktop';
-
   const tabletPatterns = [
     /ipad/i,
-    /android.*tablet/i,
-    /kindle/i,
-    /playbook/i,
-    /silk/i,
-    /touchpad/i,
-    /xoom/i,
-    /transformer/i,
-    /nook/i,
-    /slate/i,
-    /surface.*windows/i,
+    /android(?!.*mobile)/i,
+    /tablet/i,
+    /kindle|playbook|silk|touchpad|surface/i,
+  ];
+  const mobilePatterns = [
+    /iphone|ipod|android.*mobile|windows phone|blackberry|opera mini|iemobile|mobile/i,
   ];
 
-  const isTablet = tabletPatterns.some((pattern) => pattern.test(ua));
-  if (isTablet) device = 'tablet';
-
-  if (device === 'desktop') {
-    const mobilePatterns = [
-      /android.*mobile/i,
-      /iphone/i,
-      /ipod/i,
-      /blackberry/i,
-      /windows phone/i,
-      /opera mini/i,
-      /iemobile/i,
-      /mobile/i,
-      /webos/i,
-      /samsung.*phone/i,
-      /huawei.*phone/i,
-      /motorola/i,
-      /nokia/i,
-      /sony.*phone/i,
-      /lg.*phone/i,
-      /xiaomi/i,
-      /redmi/i,
-      /poco/i,
-      /vivo/i,
-      /oppo/i,
-      /realme/i,
-      /oneplus/i,
-    ];
-
-    const isMobile = mobilePatterns.some((pattern) => pattern.test(ua));
-    if (isMobile) device = 'mobile';
+  if (tabletPatterns.some((p) => p.test(ua))) {
+    device = 'tablet';
+  } else if (mobilePatterns.some((p) => p.test(ua))) {
+    device = 'mobile';
   }
 
-  let browser = 'Unknown';
+  let browser = 'Other';
   const browserPatterns = [
-    { pattern: /chrome|chromium|crios/i, name: 'Chrome' },
-    { pattern: /firefox|fxios|fennec/i, name: 'Firefox' },
-    { pattern: /safari/i, name: 'Safari' },
-    { pattern: /edg|edge/i, name: 'Edge' },
-    { pattern: /opr|opera/i, name: 'Opera' },
-    { pattern: /msie|trident/i, name: 'Internet Explorer' },
-    { pattern: /brave/i, name: 'Brave' },
-    { pattern: /vivaldi/i, name: 'Vivaldi' },
-    { pattern: /ucbrowser|uc browser/i, name: 'UC Browser' },
+    { pattern: /edg\/|edga\/|edgios\/|edge\//i, name: 'Edge' },
+    { pattern: /opr\/|opera/i, name: 'Opera' },
     { pattern: /samsungbrowser/i, name: 'Samsung Internet' },
+    { pattern: /ucbrowser|uc browser/i, name: 'UC Browser' },
+    { pattern: /vivaldi/i, name: 'Vivaldi' },
+    { pattern: /brave/i, name: 'Brave' },
+    { pattern: /firefox|fxios|fennec/i, name: 'Firefox' },
+    { pattern: /chrome|chromium|crios/i, name: 'Chrome' },
+    { pattern: /safari/i, name: 'Safari' },
+    { pattern: /msie|trident/i, name: 'Internet Explorer' },
   ];
 
   for (const { pattern, name } of browserPatterns) {
@@ -305,14 +318,15 @@ const parseUserAgent = (userAgent = '') => {
     }
   }
 
-  let os = 'Unknown';
+  // IMPORTANT: Check iOS BEFORE macOS, and Android BEFORE Linux!
+  let os = 'Other';
   const osPatterns = [
-    { pattern: /windows nt/i, name: 'Windows' },
-    { pattern: /macintosh|mac os x/i, name: 'macOS' },
-    { pattern: /linux/i, name: 'Linux' },
-    { pattern: /android/i, name: 'Android' },
     { pattern: /iphone|ipad|ipod/i, name: 'iOS' },
+    { pattern: /android/i, name: 'Android' },
+    { pattern: /windows nt|windows phone/i, name: 'Windows' },
+    { pattern: /macintosh|mac os x/i, name: 'macOS' },
     { pattern: /cros/i, name: 'Chrome OS' },
+    { pattern: /linux/i, name: 'Linux' },
   ];
 
   for (const { pattern, name } of osPatterns) {
@@ -325,10 +339,45 @@ const parseUserAgent = (userAgent = '') => {
   return { device, browser, os };
 };
 
+const normalizePathname = (rawUrl) => {
+  if (!rawUrl || typeof rawUrl !== 'string') return '/';
+  try {
+    const parsed = rawUrl.startsWith('http')
+      ? new URL(rawUrl)
+      : new URL(rawUrl, 'https://as-portfolio-ten.vercel.app');
+    const clean = parsed.pathname.replace(/\/+$/, '') || '/';
+    return clean.slice(0, 200);
+  } catch {
+    return '/';
+  }
+};
+
+const normalizeReferrer = (rawReferrer, requestHost) => {
+  if (!rawReferrer || typeof rawReferrer !== 'string') return 'Direct';
+  try {
+    const parsed = new URL(rawReferrer);
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+    if (!host) return 'Direct';
+    if (
+      requestHost &&
+      host === requestHost.replace(/^www\./, '').toLowerCase().split(':')[0]
+    ) {
+      return 'Direct';
+    }
+    if (host === 'localhost' || host === '127.0.0.1') return 'Direct';
+    return host;
+  } catch {
+    return 'Direct';
+  }
+};
+
+const allowedOrigin =
+  process.env.NEXT_PUBLIC_ALLOWED_ORIGINS ||
+  process.env.NEXT_PUBLIC_BASE_URL ||
+  'https://as-portfolio-ten.vercel.app';
+
 const corsHeaders = {
-  'Access-Control-Allow-Origin': process.env.NODE_ENV === 'production'
-    ? (process.env.NEXT_PUBLIC_ALLOWED_ORIGINS || 'https://as-portfolio-ten.vercel.app' || 'https://www.abdelazizsleem.online' || 'https://abdelaziz-sleem.vercel.app')
-    : '*',
+  'Access-Control-Allow-Origin': allowedOrigin,
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   'Access-Control-Allow-Credentials': 'true',
@@ -341,97 +390,89 @@ export async function OPTIONS() {
 export async function POST(request) {
   try {
     const ip = getClientIp(request);
-    const isRateLimited = await limiter.check(ip, 10);
-
-    if (isRateLimited) {
+    if (await postLimiter.check(ip, 30)) {
       return NextResponse.json(
         { error: 'Rate limit exceeded. Please try again later.' },
-        {
-          status: 429,
-          headers: corsHeaders,
-        }
+        { status: 429, headers: corsHeaders }
       );
     }
 
-    const origin = request.headers.get('origin');
-    if (
-      process.env.NODE_ENV === 'production' &&
-      origin &&
-      process.env.NEXT_PUBLIC_ALLOWED_ORIGINS &&
-      !process.env.NEXT_PUBLIC_ALLOWED_ORIGINS.split(',').includes(origin)
-    ) {
+    const body = await request.json().catch(() => null);
+    if (!body || !body.sessionId || !body.url) {
       return NextResponse.json(
-        { error: 'Unauthorized origin' },
-        {
-          status: 403,
-          headers: corsHeaders,
-        }
+        { error: 'Missing required fields' },
+        { status: 400, headers: corsHeaders }
       );
     }
+
+    const ua = String(body.userAgent || request.headers.get('user-agent') || '');
+    if (BOT_UA_PATTERN.test(ua)) {
+      return NextResponse.json(
+        { success: true, ignored: 'bot' },
+        { headers: corsHeaders }
+      );
+    }
+
+    const cleanPath = normalizePathname(body.url);
+    if (isAdminPath(cleanPath)) {
+      return NextResponse.json(
+        { success: true, ignored: 'admin' },
+        { headers: corsHeaders }
+      );
+    }
+
+    const sessionId = String(body.sessionId).trim().slice(0, 128);
+    const visitorId = body.visitorId
+      ? String(body.visitorId).trim().slice(0, 128)
+      : undefined;
+    const cleanReferrer = normalizeReferrer(
+      body.referrer,
+      request.headers.get('host')
+    );
 
     await connectDB();
 
-    const { sessionId, url, referrer, userAgent, duration } = await request.json();
-
-    if (!sessionId || !url) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        {
-          status: 400,
-          headers: corsHeaders,
-        }
-      );
-    }
-
-    const ipAddress = ip;
-    const location = await getLocationFromIP(ipAddress, request);
-    const { device, browser, os } = parseUserAgent(userAgent);
-    let visit = await Visit.findOne({ sessionId });
     const now = new Date();
+    let visit = await Visit.findOne({ sessionId });
 
     if (!visit) {
+      const location = await getLocationFromIP(ip, request);
+      const { device, browser, os } = parseUserAgent(ua);
+
       visit = new Visit({
-        ip: ipAddress,
-        userAgent,
+        ip,
+        userAgent: ua.slice(0, 500),
         location,
         sessionId,
-        pageViews: [
-          {
-            url,
-            timestamp: now,
-            duration: duration || 0,
-          },
-        ],
-        referrer: referrer || 'Direct',
+        visitorId,
+        pageViews: [{ url: cleanPath, timestamp: now, duration: 0 }],
+        referrer: cleanReferrer,
         device,
         browser,
         os,
         sessionStart: now,
         lastActivity: now,
-        totalDuration: duration || 0,
+        totalDuration: 0,
         isActive: true,
       });
     } else {
-      visit.pageViews.push({
-        url,
-        timestamp: now,
-        duration: duration || 0,
-      });
+      // Avoid duplicate consecutive pageViews within 3 seconds (React StrictMode)
+      const lastView = visit.pageViews[visit.pageViews.length - 1];
+      const isDuplicate =
+        lastView &&
+        lastView.url === cleanPath &&
+        now.getTime() - new Date(lastView.timestamp).getTime() < 3000;
+
+      if (!isDuplicate) {
+        visit.pageViews.push({ url: cleanPath, timestamp: now, duration: 0 });
+      }
       visit.lastActivity = now;
 
-      if (duration) {
-        visit.totalDuration = (visit.totalDuration || 0) + duration;
-      } else {
-        const sessionDuration = Math.floor((now - new Date(visit.sessionStart)) / 1000);
-        visit.totalDuration = sessionDuration;
-      }
-
-      if (ipAddress !== 'unknown' && visit.ip === 'unknown') {
-        visit.ip = ipAddress;
-      }
-
-      if (!hasMeaningfulLocation(visit.location) && hasMeaningfulLocation(location)) {
-        visit.location = location;
+      if (visitorId && !visit.visitorId) visit.visitorId = visitorId;
+      if (ip !== 'unknown' && visit.ip === 'unknown') visit.ip = ip;
+      if (!hasMeaningfulLocation(visit.location)) {
+        const location = await getLocationFromIP(ip, request);
+        if (hasMeaningfulLocation(location)) visit.location = location;
       }
     }
 
@@ -443,68 +484,59 @@ export async function POST(request) {
         message: 'Visit tracked successfully',
         visitId: visit._id,
       },
-      {
-        headers: corsHeaders,
-      }
+      { headers: corsHeaders }
     );
   } catch (error) {
     console.error('Error tracking visit:', error);
-
     return NextResponse.json(
-      {
-        error: 'Failed to track visit',
-        message: process.env.NODE_ENV === 'development' ? error.message : undefined,
-      },
-      {
-        status: 500,
-        headers: corsHeaders,
-      }
+      { error: 'Failed to track visit' },
+      { status: 500, headers: corsHeaders }
     );
   }
 }
 
 export async function GET(request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const ip = getClientIp(request);
-    const isRateLimited = await limiter.check(ip, 30);
-
-    if (isRateLimited) {
+    if (await getLimiter.check(ip, 60)) {
       return NextResponse.json(
         { error: 'Rate limit exceeded. Please try again later.' },
-        {
-          status: 429,
-          headers: corsHeaders,
-        }
+        { status: 429, headers: PRIVATE_NO_STORE_HEADERS }
       );
     }
 
     await connectDB();
 
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get('page')) || 1;
-    const limit = parseInt(searchParams.get('limit')) || 8;
+    const page = Math.max(1, parseInt(searchParams.get('page'), 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit'), 10) || 8));
     const country = searchParams.get('country');
     const device = searchParams.get('device');
-    const days = parseInt(searchParams.get('days')) || 30;
+    const days = Math.min(365, Math.max(1, parseInt(searchParams.get('days'), 10) || 30));
 
     const skip = (page - 1) * limit;
-    const matchQuery = {};
+    const dateFilter = new Date();
+    dateFilter.setDate(dateFilter.getDate() - days);
+
+    const baseDateMatch = { createdAt: { $gte: dateFilter } };
+    const matchQuery = { ...baseDateMatch };
 
     if (country && country !== 'all') {
       matchQuery['location.country'] = country;
     }
-
     if (device && device !== 'all') {
       matchQuery.device = device;
     }
 
-    const dateFilter = new Date();
-    dateFilter.setDate(dateFilter.getDate() - days);
-    matchQuery.createdAt = { $gte: dateFilter };
-
     const [
-      totalVisitors,
+      visitorStatsAgg,
+      totalPageViewsAgg,
+      bounceCount,
       visitorsByCountry,
+      availableCountriesAgg,
       avgSessionDuration,
       pageViewsOverTime,
       deviceBreakdown,
@@ -513,7 +545,46 @@ export async function GET(request) {
       recentVisits,
       totalVisitsCount,
     ] = await Promise.all([
-      Visit.distinct('sessionId', matchQuery).then((sessions) => sessions.length),
+      // Real Unique Visitors + Real New vs Returning Visitors
+      Visit.aggregate([
+        { $match: matchQuery },
+        {
+          $group: {
+            _id: { $ifNull: ['$visitorId', '$ip'] },
+            sessionsCount: { $sum: 1 },
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            uniqueVisitors: { $sum: 1 },
+            returningVisitors: {
+              $sum: { $cond: [{ $gt: ['$sessionsCount', 1] }, 1, 0] },
+            },
+            newVisitors: {
+              $sum: { $cond: [{ $eq: ['$sessionsCount', 1] }, 1, 0] },
+            },
+          },
+        },
+      ]),
+
+      // Real total page views across ALL pages (not just top 10)
+      Visit.aggregate([
+        { $match: matchQuery },
+        {
+          $group: {
+            _id: null,
+            totalPageViews: { $sum: { $size: { $ifNull: ['$pageViews', []] } } },
+          },
+        },
+      ]),
+
+      // Real bounce count: 1 page view and < 15 seconds active duration
+      Visit.countDocuments({
+        ...matchQuery,
+        $expr: { $lte: [{ $size: { $ifNull: ['$pageViews', []] } }, 1] },
+        totalDuration: { $lt: 15 },
+      }),
 
       Visit.aggregate([
         { $match: matchQuery },
@@ -530,11 +601,15 @@ export async function GET(request) {
         { $limit: 20 },
       ]),
 
+      // All countries in date range for the filter dropdown
+      Visit.distinct('location.country', baseDateMatch),
+
+      // Sanity-bounded duration (exclude legacy corrupted multi-day durations > 2h)
       Visit.aggregate([
         {
           $match: {
             ...matchQuery,
-            totalDuration: { $gt: 0 },
+            totalDuration: { $gt: 0, $lte: 7200 },
           },
         },
         {
@@ -562,28 +637,18 @@ export async function GET(request) {
           },
         },
         { $sort: { _id: 1 } },
-        { $limit: 30 },
+        { $limit: 90 },
       ]),
 
       Visit.aggregate([
         { $match: matchQuery },
-        {
-          $group: {
-            _id: '$device',
-            count: { $sum: 1 },
-          },
-        },
+        { $group: { _id: '$device', count: { $sum: 1 } } },
         { $sort: { count: -1 } },
       ]),
 
       Visit.aggregate([
         { $match: matchQuery },
-        {
-          $group: {
-            _id: '$browser',
-            count: { $sum: 1 },
-          },
-        },
+        { $group: { _id: '$browser', count: { $sum: 1 } } },
         { $sort: { count: -1 } },
         { $limit: 10 },
       ]),
@@ -606,78 +671,77 @@ export async function GET(request) {
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .select('ip location device browser os sessionStart totalDuration createdAt')
+        .select('ip location device browser os referrer sessionStart totalDuration createdAt pageViews')
         .lean(),
 
       Visit.countDocuments(matchQuery),
     ]);
 
-    const enhancedVisitorsByCountry = visitorsByCountry.map((countryEntry) => ({
-      ...countryEntry,
-      country: countryEntry._id || 'Unknown',
-      flag: countryEntry.countryFlagEmoji || getFlagEmoji(countryEntry.countryCode),
-      countryFlagImg: countryEntry.countryFlagImg || null,
-      countryCode: countryEntry.countryCode || 'Unknown',
+    const uniqueVisitors = visitorStatsAgg[0]?.uniqueVisitors || 0;
+    const newVisitors = visitorStatsAgg[0]?.newVisitors || 0;
+    const returningVisitors = visitorStatsAgg[0]?.returningVisitors || 0;
+    const realTotalPageViews = totalPageViewsAgg[0]?.totalPageViews || 0;
+    const realBounceRate =
+      totalVisitsCount > 0 ? Math.round((bounceCount / totalVisitsCount) * 100) : 0;
+
+    const enhancedVisitorsByCountry = visitorsByCountry.map((entry) => ({
+      ...entry,
+      country: entry._id || 'Unknown',
+      flag: entry.countryFlagEmoji || getFlagEmoji(entry.countryCode),
+      countryFlagImg: entry.countryFlagImg || null,
+      countryCode: entry.countryCode || 'Unknown',
     }));
 
-    const stats = {
-      totalPageViews: topPages.reduce((sum, pageEntry) => sum + pageEntry.count, 0),
-      bounceRate: 0,
-      newVsReturning: {
-        new: Math.floor(totalVisitors * 0.7),
-        returning: Math.floor(totalVisitors * 0.3),
-      },
-    };
+    const availableCountries = availableCountriesAgg
+      .filter((c) => typeof c === 'string' && c.trim() !== '')
+      .sort((a, b) => a.localeCompare(b));
 
     return NextResponse.json(
       {
-        totalVisitors,
+        totalVisitors: uniqueVisitors,
         totalVisits: totalVisitsCount,
-        avgSessionDuration: avgSessionDuration[0]?.avgDuration || 0,
-        maxSessionDuration: avgSessionDuration[0]?.maxDuration || 0,
-        minSessionDuration: avgSessionDuration[0]?.minDuration || 0,
+        avgSessionDuration: Math.round(avgSessionDuration[0]?.avgDuration || 0),
+        maxSessionDuration: Math.round(avgSessionDuration[0]?.maxDuration || 0),
+        minSessionDuration: Math.round(avgSessionDuration[0]?.minDuration || 0),
         visitorsByCountry: enhancedVisitorsByCountry,
+        availableCountries,
         pageViewsOverTime,
         deviceBreakdown,
         browserBreakdown,
         topPages,
         recentVisits,
-        stats,
+        stats: {
+          totalPageViews: realTotalPageViews,
+          bounceRate: realBounceRate,
+          newVsReturning: {
+            new: newVisitors,
+            returning: returningVisitors,
+          },
+        },
         pagination: {
           page,
           limit,
-          totalPages: Math.ceil(totalVisitsCount / limit),
+          totalPages: Math.max(1, Math.ceil(totalVisitsCount / limit)),
           totalItems: totalVisitsCount,
           hasNext: page < Math.ceil(totalVisitsCount / limit),
           hasPrev: page > 1,
         },
-        filters: {
-          country,
-          device,
-          days,
-        },
+        filters: { country, device, days },
         lastUpdated: new Date().toISOString(),
         dataRange: `${days} days`,
       },
       {
         headers: {
           ...corsHeaders,
-          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30',
+          ...PRIVATE_NO_STORE_HEADERS,
         },
       }
     );
   } catch (error) {
     console.error('Error fetching analytics:', error);
-
     return NextResponse.json(
-      {
-        error: 'Failed to fetch analytics',
-        message: process.env.NODE_ENV === 'development' ? error.message : undefined,
-      },
-      {
-        status: 500,
-        headers: corsHeaders,
-      }
+      { error: 'Failed to fetch analytics' },
+      { status: 500, headers: PRIVATE_NO_STORE_HEADERS }
     );
   }
 }

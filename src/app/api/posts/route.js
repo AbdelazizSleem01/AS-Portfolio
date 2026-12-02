@@ -1,33 +1,46 @@
 import { NextResponse } from "next/server";
-import { put } from "@vercel/blob"; // Import Vercel Blob's put method
+import { put } from "@vercel/blob";
 import connectDB from "../../../../lib/mongodb";
 import Post from "../../../../models/Post";
+import {
+  requireAdmin,
+  validateImageFile,
+  parsePagination,
+} from "../../../../lib/security";
+import {
+  CACHE_TAGS,
+  PUBLIC_CACHE_HEADERS,
+  cachedQuery,
+  invalidateCache,
+} from "../../../../lib/cache";
 
 export async function POST(req) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const formData = await req.formData();
 
-    // Function to handle image uploads to Vercel Blob
     const handleImageUpload = async (file) => {
-      if (!file) return "";
+      if (!file || typeof file === "string" || file.size === 0) return "";
 
-      try {
-        const { url } = await put(
-          `posts/${Date.now()}-${file.name}`,
-          Buffer.from(await file.arrayBuffer()),
-          {
-            access: "public",
-            contentType: file.type,
-          }
-        );
-
-        return url;
-      } catch (error) {
-        throw new Error("Failed to upload image");
+      const check = validateImageFile(file);
+      if (!check.valid) {
+        throw new Error(check.error);
       }
+
+      const { url } = await put(
+        `posts/${Date.now()}-${file.name}`,
+        Buffer.from(await file.arrayBuffer()),
+        {
+          access: "public",
+          contentType: file.type,
+        }
+      );
+
+      return url;
     };
 
-    // Extract form data
     const postData = {
       name: formData.get("name"),
       title: formData.get("title"),
@@ -39,12 +52,12 @@ export async function POST(req) {
             .get("tags")
             .split(",")
             .map((tag) => tag.trim())
+            .filter(Boolean)
         : [],
       coverImage: await handleImageUpload(formData.get("coverImage")),
       userImage: await handleImageUpload(formData.get("userImage")),
     };
 
-    // Validate required fields
     const requiredFields = ["name", "title", "slug", "content"];
     const missingFields = requiredFields.filter((field) => !postData[field]);
 
@@ -55,11 +68,9 @@ export async function POST(req) {
       );
     }
 
-    // Connect to MongoDB
     await connectDB();
 
-    // Check if the slug already exists
-    const existingPost = await Post.findOne({ slug: postData.slug });
+    const existingPost = await Post.findOne({ slug: postData.slug }).lean();
     if (existingPost) {
       return NextResponse.json(
         { error: "Slug already exists" },
@@ -67,8 +78,8 @@ export async function POST(req) {
       );
     }
 
-    // Create a new post
     const newPost = await Post.create(postData);
+    invalidateCache(CACHE_TAGS.POSTS);
 
     return NextResponse.json(
       {
@@ -83,18 +94,34 @@ export async function POST(req) {
     return NextResponse.json(
       {
         error: error.message || "Failed to create post",
-        details: error.details || null,
       },
       { status: 500 }
     );
   }
 }
 
-export async function GET() {
+export async function GET(req) {
   try {
-    await connectDB();
-    const posts = await Post.find().sort({ createdAt: -1 }).lean();
-    return NextResponse.json(posts);
+    const { searchParams } = new URL(req.url);
+    const { page, limit, skip } = parsePagination(searchParams, {
+      defaultLimit: 50,
+      maxLimit: 100,
+    });
+
+    const posts = await cachedQuery(
+      ["posts-list", String(page), String(limit)],
+      async () => {
+        await connectDB();
+        return Post.find()
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .select("name userImage title slug excerpt coverImage tags createdAt updatedAt")
+          .lean();
+      },
+      { tags: [CACHE_TAGS.POSTS], revalidate: 300 }
+    );
+    return NextResponse.json(posts, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch posts" },

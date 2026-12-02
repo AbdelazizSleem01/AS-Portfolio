@@ -117,7 +117,7 @@ const DataSection = ({ title, icon: Icon, children, color = "from-primary to-sec
   </motion.div>
 );
 
-const FilterComponent = ({ filters, onFilterChange }) => {
+const FilterComponent = ({ filters, onFilterChange, countries = [] }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -165,7 +165,11 @@ const FilterComponent = ({ filters, onFilterChange }) => {
                   className="w-full bg-base-100 border border-base-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="all">All Countries</option>
-                  {/* سيتم ملء هذا من البيانات */}
+                  {countries.map((countryName) => (
+                    <option key={countryName} value={countryName}>
+                      {countryName}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -302,26 +306,12 @@ export default function Visits() {
   }, [buildQueryString]);
 
   useEffect(() => {
+    setLoading(true);
     fetchAnalytics();
   }, [fetchAnalytics]);
 
-  useEffect(() => {
-    if (analytics) {
-      setCurrentPage(1);
-      setLoading(true);
-      fetchAnalytics();
-    }
-  }, [filters]);
-
-  useEffect(() => {
-    if (analytics) {
-      setLoading(true);
-      fetchAnalytics();
-    }
-  }, [currentPage]);
-
-
   const handleFilterChange = (key, value) => {
+    setCurrentPage(1);
     setFilters(prev => ({
       ...prev,
       [key]: value
@@ -401,6 +391,7 @@ export default function Visits() {
               <FilterComponent
                 filters={filters}
                 onFilterChange={handleFilterChange}
+                countries={analytics?.availableCountries || []}
               />
             </div>
           </div>

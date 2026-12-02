@@ -36,8 +36,42 @@ const HomePage = () => {
     fetchPosts();
   }, []);
 
-  if (loading) return <div className="text-center py-8">Loading...</div>;
-  if (error) return <div className="text-center py-8 text-red-500">Error: {error}</div>;
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8 mt-20">
+        <div className="flex justify-between items-center mb-12">
+          <div className="h-10 w-48 bg-base-300 animate-pulse rounded-lg" />
+          <div className="h-12 w-40 bg-base-300 animate-pulse rounded-md" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-base-300 bg-base-200/50 overflow-hidden">
+              <div className="h-48 w-full bg-base-300 animate-pulse" />
+              <div className="p-5 space-y-3">
+                <div className="h-6 w-3/4 bg-base-300 animate-pulse rounded" />
+                <div className="h-4 w-full bg-base-300 animate-pulse rounded" />
+                <div className="h-4 w-2/3 bg-base-300 animate-pulse rounded" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="container mx-auto px-4 py-24 mt-20 text-center">
+        <p className="text-error text-lg mb-4">Error: {error}</p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="btn btn-primary btn-sm text-white"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-8 mt-20">
@@ -61,11 +95,17 @@ const HomePage = () => {
 
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {posts.map((post, index) => (
-          <PostCard key={post._id} post={post} index={index} />
-        ))}
-      </div>
+      {posts.length === 0 ? (
+        <div className="text-center py-16 text-base-content/60">
+          No blog posts published yet.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {posts.map((post, index) => (
+            <PostCard key={post._id} post={post} index={index} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

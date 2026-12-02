@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 import connectDB from '../../../../lib/mongodb';
 import ChatMessage from '../../../../models/ChatMessage';
-
+import { requireAdmin, isValidObjectId } from '../../../../lib/security';
+import { PRIVATE_NO_STORE_HEADERS } from '../../../../lib/cache';
 
 // GET - Fetch all pending questions (for admin)
 export async function GET(request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     await connectDB();
 
@@ -13,6 +17,7 @@ export async function GET(request) {
       status: 'pending'
     })
     .sort({ createdAt: -1 })
+    .limit(200)
     .lean();
 
     // Get unique sessions with their questions
@@ -52,7 +57,7 @@ export async function GET(request) {
 
     const questions = Array.from(sessionsMap.values());
 
-    return NextResponse.json({ questions });
+    return NextResponse.json({ questions }, { headers: PRIVATE_NO_STORE_HEADERS });
   } catch (error) {
     console.error('Get pending questions error:', error);
     return NextResponse.json({ error: 'Failed to fetch pending questions' }, { status: 500 });
@@ -61,6 +66,9 @@ export async function GET(request) {
 
 // POST - Admin responds to a question
 export async function POST(request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { sessionId, response, questionId } = await request.json();
 
@@ -79,7 +87,7 @@ export async function POST(request) {
     });
 
     // Update the question status to 'replied'
-    if (questionId) {
+    if (questionId && isValidObjectId(questionId)) {
       await ChatMessage.findByIdAndUpdate(questionId, { status: 'replied' });
     }
 

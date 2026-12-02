@@ -4,6 +4,13 @@ import connectDB from "../../../../lib/mongodb";
 import Project from "../../../../models/Project";
 import Category from "../../../../models/Category";
 import sanitizeHtml from "sanitize-html";
+import { requireAdmin, parsePagination } from "../../../../lib/security";
+import {
+  CACHE_TAGS,
+  PUBLIC_CACHE_HEADERS,
+  cachedQuery,
+  invalidateCache,
+} from "../../../../lib/cache";
 
 // Configuration constants
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -12,6 +19,9 @@ const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/webm"];
 
 export async function POST(req) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const formData = await req.formData();
 
@@ -198,6 +208,7 @@ export async function POST(req) {
       order,
     });
 
+    invalidateCache(CACHE_TAGS.PROJECTS);
     return NextResponse.json(
       { message: "Project created", project: newProject },
       { status: 201 }
@@ -210,16 +221,31 @@ export async function POST(req) {
   }
 }
 
-// Optimized GET handler
-export async function GET() {
+// Optimized GET handler with smart caching and bounded limit
+export async function GET(req) {
   try {
-    await connectDB();
-    const projects = await Project.find()
-      .sort({ order: 1, createdAt: -1 })
-      .populate("category")
-      .select("-__v")
-      .lean();
-    return NextResponse.json({ projects });
+    const { searchParams } = new URL(req.url);
+    const { page, limit, skip } = parsePagination(searchParams, {
+      defaultLimit: 50,
+      maxLimit: 100,
+    });
+
+    const projects = await cachedQuery(
+      ["projects-list", String(page), String(limit)],
+      async () => {
+        await connectDB();
+        return Project.find()
+          .sort({ order: 1, createdAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .populate("category", "name")
+          .select("-__v")
+          .lean();
+      },
+      { tags: [CACHE_TAGS.PROJECTS], revalidate: 300 }
+    );
+
+    return NextResponse.json({ projects }, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch projects" },

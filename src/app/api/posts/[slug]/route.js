@@ -1,21 +1,33 @@
 import { NextResponse } from "next/server";
 import Post from "../../../../../models/Post";
 import connectDB from "../../../../../lib/mongodb";
+import { requireAdmin } from "../../../../../lib/security";
+import {
+  CACHE_TAGS,
+  PUBLIC_CACHE_HEADERS,
+  cachedQuery,
+  invalidateCache,
+} from "../../../../../lib/cache";
 
 export async function GET(request, { params }) {
   try {
     const { slug } = await params;
 
-    if (!slug) {
+    if (!slug || !/^[a-z0-9-]+$/.test(slug)) {
       return NextResponse.json(
-        { error: "Slug parameter is required" },
+        { error: "Valid slug parameter is required" },
         { status: 400 }
       );
     }
 
-    await connectDB();
-
-    const post = await Post.findOne({ slug }).lean();
+    const post = await cachedQuery(
+      ["post-by-slug", slug],
+      async () => {
+        await connectDB();
+        return Post.findOne({ slug }).lean();
+      },
+      { tags: [CACHE_TAGS.POSTS, `post-${slug}`], revalidate: 300 }
+    );
 
     if (!post) {
       return NextResponse.json(
@@ -24,18 +36,20 @@ export async function GET(request, { params }) {
       );
     }
 
-    return NextResponse.json(post);
+    return NextResponse.json(post, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
     return NextResponse.json(
-      { error: error.message || "Failed to fetch post" },
+      { error: "Failed to fetch post" },
       { status: 500 }
     );
   }
 }
 
 export async function DELETE(request, { params }) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
-    // Properly await the params destructuring
     const { slug } = await params;
 
     if (!slug) {
@@ -56,13 +70,14 @@ export async function DELETE(request, { params }) {
       );
     }
 
+    invalidateCache(CACHE_TAGS.POSTS, `post-${slug}`);
     return NextResponse.json({
       message: "Post deleted successfully",
-      deletedSlug: slug
+      deletedSlug: slug,
     });
   } catch (error) {
     return NextResponse.json(
-      { error: error.message || "Failed to delete post" },
+      { error: "Failed to delete post" },
       { status: 500 }
     );
   }

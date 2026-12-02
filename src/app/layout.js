@@ -20,6 +20,12 @@ export const metadata = {
   description: "Abdelaziz Sleem: Fullstack Developer specializing in React, Next.js, and Node.js. Discover my portfolio and hire a freelance developer today!",
   applicationName: "Abdelaziz Sleem Portfolio",
   metadataBase: new URL("https://as-portfolio-ten.vercel.app/"),
+  alternates: {
+    canonical: "https://as-portfolio-ten.vercel.app/",
+  },
+  other: {
+    "google-adsense-account": "ca-pub-1270698221637999",
+  },
   keywords: [
     "Fullstack Developer",
     "Freelance Developer",
@@ -98,68 +104,60 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Abdelaziz Sleem",
+    url: "https://as-portfolio-ten.vercel.app/",
+    jobTitle: "Fullstack Developer",
+    description:
+      "Passionate Fullstack Developer specializing in React, Next.js, Node.js, and MongoDB. Freelance Developer creating responsive, user-friendly websites.",
+    skills: [
+      "React",
+      "Next.js",
+      "Node.js",
+      "MongoDB",
+      "JavaScript",
+      "Tailwind CSS",
+      "Web Development",
+    ],
+    sameAs: [
+      "https://github.com/AbdelazizSleem01",
+      "https://www.linkedin.com/in/abdelaziz-sleem-600a1027a/",
+    ],
+    image: "https://as-portfolio-ten.vercel.app/imgs/my-img.jpg",
+  };
+
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Abdelaziz Sleem Portfolio",
+    url: "https://as-portfolio-ten.vercel.app/",
+    description:
+      "Portfolio of Abdelaziz Sleem, a Fullstack Developer specializing in React, Next.js, Node.js, and MongoDB.",
+  };
+
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="canonical" href="https://as-portfolio-ten.vercel.app/" />
-        <meta name="google-adsense-account" content="ca-pub-1270698221637999" />
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Person",
-            "name": "Abdelaziz Sleem",
-            "url": "https://as-portfolio-ten.vercel.app/",
-            "jobTitle": "Fullstack Developer",
-            "description": "Passionate Fullstack Developer specializing in React, Next.js, Node.js, and MongoDB. Freelance Developer creating responsive, user-friendly websites.",
-            "skills": [
-              "React",
-              "Next.js",
-              "Node.js",
-              "MongoDB",
-              "JavaScript",
-              "Tailwind CSS",
-              "Web Development"
-            ],
-            "sameAs": [
-              "https://github.com/AbdelazizSleem01",
-              "https://www.linkedin.com/in/abdelaziz-sleem-600a1027a/",
-            ],
-            "image": "https://as-portfolio-ten.vercel.app/imgs/my-img.jpg"
-          })}
-        </script>
-
-        {/* Website Schema */}
-        <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            "name": "Abdelaziz Sleem Portfolio",
-            "url": "https://as-portfolio-ten.vercel.app/",
-            "description": "Portfolio of Abdelaziz Sleem, a Fullstack Developer specializing in React, Next.js, Node.js, and MongoDB.",
-          })}
-        </script>
-      </head>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
         <ThemeProvider attribute="class" defaultTheme="dark">
           <ClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}>
             <Suspense fallback={
-              <div className="flex justify-center items-center h-screen w-screen bg-gray-100 text-gray-600">
-                <svg
-                  className="animate-spin h-10 w-10 text-indigo-500"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  aria-label="Loading"
-                >
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                <p className="mt-2 text-gray-500">Loading...</p>
+              <div className="flex justify-center items-center h-screen w-screen bg-base-100 text-base-content">
+                <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
               </div>
             }>
               <VisitTracker />
               <Navbar />
-              {children}
+              <main id="main-content">{children}</main>
               <ToastContainer />
               <Analytics />
               <SpeedInsights />

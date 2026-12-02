@@ -1,6 +1,13 @@
 import { NextResponse } from 'next/server';
 import connectDB from '../../../../lib/mongodb';
 import ChatMessage from '../../../../models/ChatMessage';
+import rateLimit from '../../../../lib/rateLimit';
+import { getClientIp } from '../../../../lib/security';
+import { getCachedKnowledgeBase } from '../../../../lib/knowledgeBase';
+import { PRIVATE_NO_STORE_HEADERS } from '../../../../lib/cache';
+
+const chatPostLimiter = rateLimit({ interval: 60 * 1000, uniqueTokenPerInterval: 500 });
+const chatReadLimiter = rateLimit({ interval: 60 * 1000, uniqueTokenPerInterval: 500 });
 
 async function getGroqResponse(message, history, knowledgeBase) {
   const apiKey = process.env.GROQ_API_KEY;
@@ -140,34 +147,52 @@ ${formattedProjects}
 }
 
 export async function POST(request) {
-  try {
-    const { message, sessionId, userEmail, userName, knowledgeBase } = await request.json();
+  const ip = getClientIp(request);
+  if (await chatPostLimiter.check(ip, 15)) {
+    return NextResponse.json(
+      { error: 'Too many chat requests. Please wait a minute and try again.' },
+      { status: 429, headers: PRIVATE_NO_STORE_HEADERS }
+    );
+  }
 
-    if (!message || !sessionId) {
-      return NextResponse.json({ error: 'Message and sessionId are required' }, { status: 400 });
+  try {
+    const { message, sessionId, userEmail, userName } = await request.json();
+
+    if (
+      typeof message !== 'string' || !message.trim() ||
+      typeof sessionId !== 'string' || !sessionId.trim() || sessionId.length > 128
+    ) {
+      return NextResponse.json({ error: 'Valid message and sessionId are required' }, { status: 400 });
     }
+
+    const safeMessage = message.trim().slice(0, 2000);
+    const safeSessionId = sessionId.trim();
+    const safeEmail = typeof userEmail === 'string' ? userEmail.trim().slice(0, 200) : undefined;
+    const safeName = typeof userName === 'string' ? userName.trim().slice(0, 100) : undefined;
 
     await connectDB();
 
-    // Fetch history for context (last 5 messages)
-    const history = await ChatMessage.find({ sessionId })
-      .sort({ createdAt: -1 })
-      .limit(5)
-      .lean();
-    
-    // Reverse to get chronological order for the model
+    // Load trusted server-side cached knowledge base (prevents prompt injection)
+    const [history, knowledgeBase] = await Promise.all([
+      ChatMessage.find({ sessionId: safeSessionId })
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .lean(),
+      getCachedKnowledgeBase(),
+    ]);
+
     const chronologicalHistory = history.reverse();
 
     const userMsg = await ChatMessage.create({
-      sessionId,
+      sessionId: safeSessionId,
       role: 'user',
-      content: message,
-      userEmail,
-      userName,
+      content: safeMessage,
+      userEmail: safeEmail,
+      userName: safeName,
       status: 'answered'
     });
 
-    let aiResponse = await getGroqResponse(message, chronologicalHistory, knowledgeBase);
+    let aiResponse = await getGroqResponse(safeMessage, chronologicalHistory, knowledgeBase);
     let isQuestion = false;
     
     if (!aiResponse) {
@@ -176,22 +201,25 @@ export async function POST(request) {
     }
 
     const aiMsg = await ChatMessage.create({
-      sessionId,
+      sessionId: safeSessionId,
       role: 'model',
       content: aiResponse,
-      userEmail,
-      userName,
+      userEmail: safeEmail,
+      userName: safeName,
       status: isQuestion ? 'pending' : 'answered',
       isQuestion: isQuestion,
       questionId: isQuestion ? userMsg._id : null
     });
 
-    return NextResponse.json({
-      response: aiResponse,
-      messageId: aiMsg._id,
-      isQuestion,
-      needsEmail: isQuestion && !userEmail
-    });
+    return NextResponse.json(
+      {
+        response: aiResponse,
+        messageId: aiMsg._id,
+        isQuestion,
+        needsEmail: isQuestion && !safeEmail
+      },
+      { headers: PRIVATE_NO_STORE_HEADERS }
+    );
   } catch (error) {
     console.error('Chat error:', error);
     return NextResponse.json({ error: 'Failed to process message' }, { status: 500 });
@@ -199,19 +227,27 @@ export async function POST(request) {
 }
 
 export async function GET(request) {
+  const ip = getClientIp(request);
+  if (await chatReadLimiter.check(ip, 60)) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const sessionId = searchParams.get('sessionId');
 
-    if (!sessionId) {
+    if (!sessionId || sessionId.length > 128) {
       return NextResponse.json({ error: 'SessionId is required' }, { status: 400 });
     }
 
     await connectDB();
 
-    const messages = await ChatMessage.find({ sessionId }).sort({ createdAt: 1 }).lean();
+    const messages = await ChatMessage.find({ sessionId })
+      .sort({ createdAt: 1 })
+      .limit(100)
+      .lean();
 
-    return NextResponse.json({ messages });
+    return NextResponse.json({ messages }, { headers: PRIVATE_NO_STORE_HEADERS });
   } catch (error) {
     console.error('Get messages error:', error);
     return NextResponse.json({ error: 'Failed to fetch messages' }, { status: 500 });
@@ -219,11 +255,16 @@ export async function GET(request) {
 }
 
 export async function DELETE(request) {
+  const ip = getClientIp(request);
+  if (await chatPostLimiter.check(ip, 15)) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const sessionId = searchParams.get('sessionId');
 
-    if (!sessionId) {
+    if (!sessionId || sessionId.length > 128) {
       return NextResponse.json({ error: 'SessionId is required' }, { status: 400 });
     }
 
@@ -231,7 +272,10 @@ export async function DELETE(request) {
 
     await ChatMessage.deleteMany({ sessionId });
 
-    return NextResponse.json({ success: true, message: 'Chat history deleted successfully' });
+    return NextResponse.json(
+      { success: true, message: 'Chat history deleted successfully' },
+      { headers: PRIVATE_NO_STORE_HEADERS }
+    );
   } catch (error) {
     console.error('Delete chat error:', error);
     return NextResponse.json({ error: 'Failed to delete chat history' }, { status: 500 });

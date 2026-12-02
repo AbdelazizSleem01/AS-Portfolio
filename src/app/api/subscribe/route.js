@@ -3,31 +3,47 @@ import connectDB from "../../../../lib/mongodb";
 import Subscription from "../../../../models/Subscription";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
+import rateLimit from "../../../../lib/rateLimit";
+import {
+  requireAdmin,
+  getClientIp,
+  parsePagination,
+} from "../../../../lib/security";
+import { PRIVATE_NO_STORE_HEADERS } from "../../../../lib/cache";
+
+const subscribeLimiter = rateLimit({ interval: 60 * 1000, uniqueTokenPerInterval: 500 });
 
 export async function POST(req) {
+  const ip = getClientIp(req);
+  if (await subscribeLimiter.check(ip, 5)) {
+    return NextResponse.json(
+      { error: "Too many subscription requests. Please try again later." },
+      { status: 429 }
+    );
+  }
+
   try {
     await connectDB();
     const { email } = await req.json();
 
-    if (!email) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 });
+    if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return NextResponse.json({ error: "Valid email is required" }, { status: 400 });
     }
+    const normalizedEmail = email.trim().toLowerCase().slice(0, 200);
 
-    // Check if email already exists
-    const existingSub = await Subscription.findOne({ email });
+    const existingSub = await Subscription.findOne({ email: normalizedEmail }).lean();
     if (existingSub) {
       return NextResponse.json(
         { error: "This email is already subscribed." },
-        { status: 409 } // 409 Conflict
+        { status: 409 }
       );
     }
 
-    // Create new subscription
     const newSub = await Subscription.create({
-      email,
+      email: normalizedEmail,
       verificationToken: crypto.randomBytes(20).toString("hex"),
       unsubscribeToken: crypto.randomBytes(20).toString("hex"),
-      verificationTokenExpires: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
+      verificationTokenExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
 
     // Send verification email
@@ -129,7 +145,15 @@ export async function POST(req) {
     });
 
     return NextResponse.json(
-      { message: "Subscription successful", subscription: newSub },
+      {
+        message: "Subscription successful",
+        subscription: {
+          _id: newSub._id,
+          email: newSub.email,
+          verified: newSub.verified,
+          subscribed: newSub.subscribed,
+        },
+      },
       { status: 201 }
     );
   } catch (error) {
@@ -137,17 +161,32 @@ export async function POST(req) {
   }
 }
 
-// get all subscribe
-
+// Get all subscriptions (Admin only)
 export async function GET(req) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
+    const { searchParams } = new URL(req.url);
+    const { limit, skip } = parsePagination(searchParams, {
+      defaultLimit: 50,
+      maxLimit: 100,
+    });
+
     await connectDB();
-    const subscriptions = await Subscription.find({});
-    return NextResponse.json(subscriptions);
+    const subscriptions = await Subscription.find({})
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .select("-verificationToken -unsubscribeToken -__v")
+      .lean();
+    return NextResponse.json(subscriptions, {
+      headers: PRIVATE_NO_STORE_HEADERS,
+    });
   } catch (error) {
     return NextResponse.json(
-      { error: error.message || "Failed to fetch subscriptions" },
-      { status: 500 }
+      { error: "Failed to fetch subscriptions" },
+      { status: 500, headers: PRIVATE_NO_STORE_HEADERS }
     );
   }
 }

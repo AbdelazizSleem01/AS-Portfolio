@@ -9,6 +9,8 @@ const feedbackSchema = new mongoose.Schema({
   rating: { type: Number, required: true, min: 1, max: 5 },
 }, { timestamps: true });
 
+feedbackSchema.index({ createdAt: -1 });
+
 const Feedback = mongoose.models.Feedback || mongoose.model('Feedback', feedbackSchema);
 
 export default Feedback;

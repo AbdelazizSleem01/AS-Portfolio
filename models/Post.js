@@ -68,7 +68,8 @@ postSchema.pre('save', function (next) {
   next();
 });
 
-// Add text indexes for search functionality
+// Add text indexes for search functionality and sort index
 postSchema.index({ title: 'text', content: 'text', tags: 'text' });
+postSchema.index({ createdAt: -1 });
 
 export default mongoose.models.Post || mongoose.model('Post', postSchema);

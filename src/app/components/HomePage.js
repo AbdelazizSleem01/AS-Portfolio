@@ -29,8 +29,18 @@ import {
   SiJavascript,
 } from "react-icons/si";
 
+const DEFAULT_HEADER = {
+  title: "Hello, I'm Abdelaziz Sleem",
+  description:
+    "👋 Hi, I'm Abdelaziz Sleem, a passionate Full-Stack Developer specializing in crafting modern, user-friendly web experiences. With expertise in frontend technologies like React, Next.js, Tailwind CSS, and TypeScript, I build responsive, high-performance interfaces that delight users. On the backend, I work with Node.js and MongoDB to create scalable, efficient systems that power seamless digital experiences.",
+  imageUrl: "/imgs/my-img.jpg",
+  githubLink: "https://github.com/AbdelazizSleem01",
+  linkedInLink: "https://www.linkedin.com/in/abdelaziz-sleem-7ab4593b1/",
+  mostaqlLink: "https://mostaql.com/u/Zezosleen/portfolio",
+};
+
 export default function HomePage() {
-  const [selectedHeader, setSelectedHeader] = useState(null);
+  const [selectedHeader, setSelectedHeader] = useState(DEFAULT_HEADER);
   const [themeColor, setThemeColor] = useState("#418aff");
   const [typingText, setTypingText] = useState("Full-Stack Developer");
   const controls = useAnimation();
@@ -70,22 +80,14 @@ export default function HomePage() {
     return () => observer.disconnect();
   }, []);
 
-  const defaultHeader = {
-    title: "Hello, I'm Abdelaziz Sleem",
-    description:
-      "👋 Hi, I'm Abdelaziz Sleem, a passionate Full-Stack Developer specializing in crafting modern, user-friendly web experiences. With expertise in frontend technologies like React, Next.js, Tailwind CSS, and TypeScript, I build responsive, high-performance interfaces that delight users. On the backend, I work with Node.js and MongoDB to create scalable, efficient systems that power seamless digital experiences.",
-    imageUrl: "/imgs/my-img.jpg",
-    githubLink: "https://github.com/AbdelazizSleem01",
-    linkedInLink: "https://www.linkedin.com/in/abdelaziz-sleem-7ab4593b1/",
-    mostaqlLink: "https://mostaql.com/u/Zezosleen/portfolio",
-  };
-
   useEffect(() => {
-    const savedHeader = localStorage.getItem("selectedHeader");
-    if (savedHeader) {
-      setSelectedHeader({ ...defaultHeader, ...JSON.parse(savedHeader) });
-    } else {
-      setSelectedHeader(defaultHeader);
+    try {
+      const savedHeader = localStorage.getItem("selectedHeader");
+      if (savedHeader) {
+        setSelectedHeader({ ...DEFAULT_HEADER, ...JSON.parse(savedHeader) });
+      }
+    } catch {
+      // Ignore invalid JSON in localStorage
     }
   }, []);
 
@@ -167,43 +169,27 @@ export default function HomePage() {
       />
 
       <div className="h-full w-full mx-auto relative top-12 pb-[165px] xl:px-16 px-8 flex md:flex-row flex-col gap-8 justify-center items-center pb-10 pt-4">
-        {/* Left Section - Profile Image */}
-        <motion.div
-          className="w-full md:w-2/5 relative flex justify-center"
-          variants={itemVariants}
-          initial="hidden"
-          animate={controls}
-        >
+        {/* Left Section - Profile Image (LCP element: zero opacity delay + explicit dimensions) */}
+        <div className="w-full md:w-2/5 relative flex justify-center">
           {selectedHeader?.imageUrl && (
             <div className="relative">
-              <motion.div
-                className="relative  z-10 rounded-full lg:max-w-[400px] max-w-[300px] mx-auto border-8 border-primary/20"
-                animate={{
-                  y: [0, -15, 0],
-                  boxShadow: [
-                    "0px 0px 30px 0px var(--primary)",
-                    "0px 0px 50px 15px var(--primary)",
-                    "0px 0px 30px 0px var(--primary)",
-                  ],
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              >
-                <img
-                  className="rounded-full w-full h-auto"
-                  src={selectedHeader?.imageUrl}
-                  alt={selectedHeader?.title}
+              <div className="relative z-10 rounded-full w-[260px] sm:w-[300px] lg:w-[380px] aspect-[848/1024] mx-auto border-8 border-primary/20 shadow-[0_0_35px_0_var(--primary)] overflow-hidden">
+                <Image
+                  className="rounded-full object-cover"
+                  src={selectedHeader.imageUrl}
+                  alt={selectedHeader.title || "Abdelaziz Sleem"}
+                  fill
+                  sizes="(max-width: 640px) 260px, (max-width: 1024px) 300px, 380px"
+                  priority
+                  fetchPriority="high"
                 />
-              </motion.div>
+              </div>
 
               {/* Floating Tech Icons Around Image */}
               {techIcons.map((tech, index) => (
                 <motion.div
                   key={tech.name}
-                  className="absolute bg-base-100 p-3 rounded-full shadow-lg border"
+                  className="absolute bg-base-100 p-3 rounded-full shadow-lg border z-20"
                   style={{
                     top: `${(45 + 60 * Math.sin((index * Math.PI) / 3)).toFixed(3)}%`,
                     left: `${(43 + 60 * Math.cos((index * Math.PI) / 3)).toFixed(3)}%`,
@@ -221,20 +207,16 @@ export default function HomePage() {
                   <tech.icon
                     className="text-2xl"
                     style={{ color: tech.color }}
+                    aria-hidden="true"
                   />
                 </motion.div>
               ))}
             </div>
           )}
-        </motion.div>
+        </div>
 
-        {/* Right Section - Content */}
-        <motion.div
-          className="w-full md:w-3/5 flex flex-col justify-center gap-6 md:text-left text-center"
-          variants={containerVariants}
-          initial="hidden"
-          animate={controls}
-        >
+        {/* Right Section - Content (Immediate paint for zero CLS) */}
+        <div className="w-full md:w-3/5 flex flex-col justify-center gap-6 md:text-left text-center">
           <motion.div
             className="flex items-center gap-3 mb-2 justify-center md:justify-start"
             variants={itemVariants}
@@ -394,7 +376,7 @@ export default function HomePage() {
               <p className="text-sm text-neutral">Client Satisfaction</p>
             </motion.div>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Background Animations */}

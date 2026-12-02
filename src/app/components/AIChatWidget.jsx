@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, X, MessageSquare, User, Bot, Loader2, Sparkles, Minus, Plus, Trash2, History, MessageSquarePlus, ChevronRight } from 'lucide-react';
@@ -148,49 +149,47 @@ export default function AIChatWidget() {
     }
 
     loadSavedSessions();
+  }, [loadSavedSessions]);
 
-    fetch('/api/knowledge-base')
+  // Lazy-load chat history only when the widget is opened
+  useEffect(() => {
+    if (!isOpen || !sessionId) return;
+
+    fetch(`/api/chat?sessionId=${encodeURIComponent(sessionId)}`)
       .then(res => res.json())
-      .then(data => setKnowledgeBase(data))
-      .catch(err => console.error('Failed to load knowledge base:', err));
-
-    if (storedSession) {
-      fetch(`/api/chat?sessionId=${storedSession}`)
-        .then(res => res.json())
-        .then(data => {
-          if (data.messages && data.messages.length > 0) {
-            setMessages(data.messages);
-            const userFirstMsg = data.messages.find(m => m.role === 'user');
-            if (userFirstMsg) {
-              saveSessionMeta(storedSession, userFirstMsg.content, data.messages.length);
-            }
-            const ownerMsg = data.messages.filter(m => m.role === 'admin').pop();
-            if (ownerMsg) setLastReplyContent(ownerMsg.content);
-            const lastMsg = data.messages[data.messages.length - 1];
-            if (lastMsg.isQuestion && !lastMsg.userEmail) {
-              setShowEmailForm(true);
-            }
+      .then(data => {
+        if (data.messages && data.messages.length > 0) {
+          setMessages(data.messages);
+          const userFirstMsg = data.messages.find(m => m.role === 'user');
+          if (userFirstMsg) {
+            saveSessionMeta(sessionId, userFirstMsg.content, data.messages.length);
           }
-        })
-        .catch(err => console.error('Failed to load messages:', err));
-    }
-  }, [loadSavedSessions, saveSessionMeta]);
+          const ownerMsg = data.messages.filter(m => m.role === 'admin').pop();
+          if (ownerMsg) setLastReplyContent(ownerMsg.content);
+          const lastMsg = data.messages[data.messages.length - 1];
+          if (lastMsg.isQuestion && !lastMsg.userEmail) {
+            setShowEmailForm(true);
+          }
+        }
+      })
+      .catch(err => console.error('Failed to load messages:', err));
+  }, [isOpen, sessionId, saveSessionMeta]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
   const checkForNewReplies = useCallback(async () => {
-    if (!sessionId) return;
+    if (!sessionId || messages.length === 0) return;
     try {
-      const res = await fetch(`/api/chat/notification?sessionId=${sessionId}`);
+      const res = await fetch(`/api/chat/notification?sessionId=${encodeURIComponent(sessionId)}`);
       const data = await res.json();
       if (data.hasNewReply && data.reply && data.reply.content !== lastReplyContent) {
         setLastReplyContent(data.reply.content);
         setHasNewNotification(true);
         playNotificationSound();
         if (isOpen) {
-          const messagesRes = await fetch(`/api/chat?sessionId=${sessionId}`);
+          const messagesRes = await fetch(`/api/chat?sessionId=${encodeURIComponent(sessionId)}`);
           const messagesData = await messagesRes.json();
           setMessages(messagesData.messages || []);
         }
@@ -198,12 +197,13 @@ export default function AIChatWidget() {
     } catch (err) {
       console.error('Check replies error:', err);
     }
-  }, [sessionId, lastReplyContent, isOpen, playNotificationSound]);
+  }, [sessionId, messages.length, lastReplyContent, isOpen, playNotificationSound]);
 
   useEffect(() => {
-    const interval = setInterval(checkForNewReplies, isOpen ? 5000 : 15000);
+    if (!sessionId || messages.length === 0) return;
+    const interval = setInterval(checkForNewReplies, isOpen ? 5000 : 30000);
     return () => clearInterval(interval);
-  }, [isOpen, sessionId, checkForNewReplies]);
+  }, [isOpen, sessionId, messages.length, checkForNewReplies]);
 
   useEffect(() => {
     if (isOpen) setHasNewNotification(false);
@@ -462,9 +462,12 @@ export default function AIChatWidget() {
             <X className="w-6 h-6 sm:w-7 sm:h-7 text-primary transition-transform duration-300 rotate-90" />
           ) : (
             <div className="relative w-full h-full flex items-center justify-center">
-              <img
+              <Image
                 src={logoSrc}
                 alt="AS Bot Logo"
+                width={44}
+                height={44}
+                sizes="44px"
                 className="w-full h-full object-contain drop-shadow-md group-hover:scale-110 transition-transform duration-300"
               />
               {hasNewNotification && (
@@ -495,7 +498,7 @@ export default function AIChatWidget() {
                 <div className="flex items-center gap-3">
                   <div className="relative">
                     <div className="w-10 h-10 rounded-2xl bg-base-200 border border-primary/20 flex items-center justify-center shadow-md overflow-hidden p-1.5">
-                      <img src={logoSrc} alt="AS Assistant Logo" className="w-full h-full object-contain" />
+                      <Image src={logoSrc} alt="AS Assistant Logo" width={32} height={32} sizes="32px" className="w-full h-full object-contain" />
                     </div>
                     <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 border-2 border-base-100 rounded-full shadow-sm"></span>
                   </div>
@@ -666,7 +669,7 @@ export default function AIChatWidget() {
                     className="text-center py-10 px-4"
                   >
                     <div className="w-16 h-16 mx-auto mb-3 bg-primary/10 rounded-3xl flex items-center justify-center border border-primary/20">
-                      <img src={logoSrc} alt="AS Logo" className="w-10 h-10 object-contain" />
+                      <Image src={logoSrc} alt="AS Logo" width={40} height={40} sizes="40px" className="w-10 h-10 object-contain" />
                     </div>
                     <h4 className="text-lg font-bold text-base-content mb-1">مرحباً بك! 👋</h4>
                     <p className="text-sm text-base-content/70">
@@ -689,7 +692,7 @@ export default function AIChatWidget() {
                         {msg.role === 'user' ? (
                           <User className="w-4 h-4 text-white" />
                         ) : (
-                          <img src={logoSrc} alt="Bot" className="w-full h-full object-contain" />
+                          <Image src={logoSrc} alt="Bot" width={24} height={24} sizes="24px" className="w-full h-full object-contain" />
                         )}
                       </div>
                       

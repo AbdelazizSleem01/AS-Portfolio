@@ -1,11 +1,21 @@
 import { NextResponse } from "next/server";
 import Subscription from "../../../../../models/Subscription";
 import connectDB from "../../../../../lib/mongodb";
+import {
+  requireAdmin,
+  isValidObjectId,
+  invalidIdResponse,
+} from "../../../../../lib/security";
 
 export async function DELETE(req, { params }) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
-    await connectDB();
     const { id } = await params;
+    if (!isValidObjectId(id)) return invalidIdResponse("subscription ID");
+
+    await connectDB();
 
     const deletedSub = await Subscription.findByIdAndDelete(id);
     if (!deletedSub) {
@@ -18,7 +28,7 @@ export async function DELETE(req, { params }) {
     return NextResponse.json({ message: "Subscription deleted" });
   } catch (error) {
     return NextResponse.json(
-      { error: error.message || "Failed to delete subscription" },
+      { error: "Failed to delete subscription" },
       { status: 500 }
     );
   }

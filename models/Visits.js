@@ -7,21 +7,25 @@ const pageViewSchema = new mongoose.Schema({
 });
 
 const visitSchema = new mongoose.Schema({
-  sessionId: { 
-    type: String, 
-    required: true, 
-    index: true,
-    unique: true 
-  },
-  
-  ip: { 
-    type: String, 
+  sessionId: {
+    type: String,
     required: true,
-    index: true 
+    unique: true,
   },
-  
+
+  visitorId: {
+    type: String,
+    index: true,
+  },
+
+  ip: {
+    type: String,
+    required: true,
+    index: true,
+  },
+
   userAgent: { type: String, required: true },
-  
+
   location: {
     country: { type: String, default: 'Unknown' },
     city: { type: String, default: 'Unknown' },
@@ -32,50 +36,46 @@ const visitSchema = new mongoose.Schema({
     countryFlagEmoji: { type: String, default: '🌍' },
     countryFlagImg: { type: String, default: null },
   },
-  
-  device: { 
-    type: String, 
-    enum: ['desktop', 'mobile', 'tablet'], 
+
+  device: {
+    type: String,
+    enum: ['desktop', 'mobile', 'tablet'],
     default: 'desktop',
-    index: true 
+    index: true,
   },
-  
-  browser: { 
-    type: String, 
+
+  browser: {
+    type: String,
     default: 'Unknown',
-    index: true 
+    index: true,
   },
-  
+
   os: { type: String, default: 'Unknown' },
-  
+
   pageViews: [pageViewSchema],
-  
+
   referrer: { type: String, default: 'Direct' },
-  
-  sessionStart: { 
-    type: Date, 
+
+  sessionStart: {
+    type: Date,
     default: Date.now,
-    index: true 
+    index: true,
   },
-  
+
+  sessionEnd: {
+    type: Date,
+  },
+
   lastActivity: { type: Date, default: Date.now },
-  
-  totalDuration: { 
-    type: Number, 
-    default: 0 
-  }, 
-  
-  isActive: { type: Boolean, default: true },
-  
-  createdAt: { 
-    type: Date, 
-    default: Date.now,
-    index: true 
+
+  totalDuration: {
+    type: Number,
+    default: 0,
   },
-  
-  updatedAt: { type: Date, default: Date.now }
+
+  isActive: { type: Boolean, default: true },
 }, {
-  timestamps: true
+  timestamps: true,
 });
 
 visitSchema.index({ 'location.country': 1 });
@@ -83,12 +83,7 @@ visitSchema.index({ createdAt: -1 });
 visitSchema.index({ device: 1, createdAt: -1 });
 visitSchema.index({ browser: 1, createdAt: -1 });
 
-visitSchema.pre('save', function(next) {
-  this.updatedAt = Date.now();
-  next();
-});
-
-visitSchema.methods.calculateDuration = function() {
+visitSchema.methods.calculateDuration = function () {
   const now = new Date();
   const start = new Date(this.sessionStart);
   this.totalDuration = Math.floor((now - start) / 1000);

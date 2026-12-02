@@ -1,18 +1,23 @@
 import { NextResponse } from "next/server";
+import { del } from "@vercel/blob";
 import connectDB from "../../../../../lib/mongodb";
 import Feedback from "../../../../../models/Feedback";
+import {
+  requireAdmin,
+  isValidObjectId,
+  invalidIdResponse,
+} from "../../../../../lib/security";
+import { CACHE_TAGS, invalidateCache } from "../../../../../lib/cache";
 
 export async function DELETE(req, { params }) {
-  try {
-    await connectDB();
+  const denied = await requireAdmin();
+  if (denied) return denied;
 
+  try {
     const { id } = await params;
-    if (!id) {
-      return NextResponse.json(
-        { error: "Feedback ID is required" },
-        { status: 400 }
-      );
-    }
+    if (!isValidObjectId(id)) return invalidIdResponse("feedback ID");
+
+    await connectDB();
 
     const feedback = await Feedback.findById(id);
     if (!feedback) {
@@ -29,6 +34,7 @@ export async function DELETE(req, { params }) {
     }
 
     await Feedback.findByIdAndDelete(id);
+    invalidateCache(CACHE_TAGS.FEEDBACK);
 
     return NextResponse.json(
       { message: "Feedback deleted successfully" },

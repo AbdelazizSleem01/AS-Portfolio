@@ -1,15 +1,31 @@
 import { NextResponse } from "next/server";
 import connectDB from "../../../../lib/mongodb";
 import Experience from "../../../../models/Experience";
-import sanitizeHtml from "sanitize-html";
+import { requireAdmin, sanitizeRichHtml } from "../../../../lib/security";
+import {
+  CACHE_TAGS,
+  LONG_PUBLIC_CACHE_HEADERS,
+  cachedQuery,
+  invalidateCache,
+} from "../../../../lib/cache";
 
 export async function GET() {
   try {
-    await connectDB();
-    const experiences = await Experience.find()
-      .sort({ order: 1, createdAt: -1 })
-      .lean();
-    return NextResponse.json({ experiences });
+    const experiences = await cachedQuery(
+      ["experiences-list"],
+      async () => {
+        await connectDB();
+        return Experience.find()
+          .sort({ order: 1, createdAt: -1 })
+          .limit(100)
+          .lean();
+      },
+      { tags: [CACHE_TAGS.EXPERIENCES], revalidate: 600 }
+    );
+    return NextResponse.json(
+      { experiences },
+      { headers: LONG_PUBLIC_CACHE_HEADERS }
+    );
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch experiences" },
@@ -19,6 +35,9 @@ export async function GET() {
 }
 
 export async function POST(req) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { company, role, from, to, current, description: rawDescription, order } = body;
@@ -30,46 +49,7 @@ export async function POST(req) {
       );
     }
 
-    // Sanitize HTML description (using same settings as project description)
-    const description = rawDescription
-      ? sanitizeHtml(rawDescription, {
-          allowedTags: [
-            "b", "i", "em", "strong", "a", "p", "span", "img", "h1", "h2", "h3",
-            "h4", "h5", "h6", "div", "br", "u", "mark",
-          ],
-          allowedAttributes: {
-            span: ["style", "class"],
-            a: ["href", "target", "rel"],
-            img: ["src", "alt", "width", "height"],
-            p: ["style", "class"],
-            h1: ["style", "class"],
-            h2: ["style", "class"],
-            h3: ["style", "class"],
-            h4: ["style", "class"],
-            h5: ["style", "class"],
-            h6: ["style", "class"],
-            div: ["style", "class"],
-            mark: ["style", "class"],
-            u: ["style", "class"],
-          },
-          allowedStyles: {
-            "*": {
-              "text-align": [/^left$/, /^right$/, /^center$/, /^justify$/],
-              "font-size": [/^[0-9]+(px|em|%)$/],
-              "line-height": [/^[0-9]+(px|em|%)$/],
-              color: [
-                /^#[0-9A-Fa-f]{6}$/,
-                /^rgb\(\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*\)$/,
-              ],
-              "background-color": [
-                /^#[0-9A-Fa-f]{6}$/,
-                /^rgb\(\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*\)$/,
-              ],
-              "text-decoration": [/^underline$/],
-            },
-          },
-        })
-      : "";
+    const description = sanitizeRichHtml(rawDescription);
 
     await connectDB();
 
@@ -80,9 +60,10 @@ export async function POST(req) {
       to: current ? "Present" : (to || "Present"),
       current: !!current,
       description,
-      order: order ? parseInt(order) : 0,
+      order: order ? parseInt(order, 10) : 0,
     });
 
+    invalidateCache(CACHE_TAGS.EXPERIENCES);
     return NextResponse.json(
       { message: "Experience created", experience: newExperience },
       { status: 201 }

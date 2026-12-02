@@ -1,28 +1,40 @@
 import { NextResponse } from "next/server";
 import connectDB from "../../../../../lib/mongodb";
 import Experience from "../../../../../models/Experience";
+import { requireAdmin, isValidObjectId } from "../../../../../lib/security";
+import { CACHE_TAGS, invalidateCache } from "../../../../../lib/cache";
 
 export async function PUT(req) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { experiences } = await req.json();
 
-    if (!Array.isArray(experiences)) {
-      throw new Error("Invalid experiences data");
+    if (!Array.isArray(experiences) || experiences.length > 200) {
+      return NextResponse.json({ error: "Invalid experiences data" }, { status: 400 });
     }
 
     await connectDB();
 
-    // Bulk update experiences order
-    const updatePromises = experiences.map((exp, index) =>
-      Experience.findByIdAndUpdate(exp._id, { order: index })
-    );
+    const ops = experiences
+      .filter((exp) => exp && isValidObjectId(exp._id))
+      .map((exp, index) => ({
+        updateOne: {
+          filter: { _id: exp._id },
+          update: { $set: { order: index } },
+        },
+      }));
 
-    await Promise.all(updatePromises);
+    if (ops.length > 0) {
+      await Experience.bulkWrite(ops);
+    }
 
+    invalidateCache(CACHE_TAGS.EXPERIENCES);
     return NextResponse.json({ message: "Experiences reordered successfully" });
   } catch (error) {
     return NextResponse.json(
-      { error: error.message || "Failed to reorder experiences" },
+      { error: "Failed to reorder experiences" },
       { status: 500 }
     );
   }

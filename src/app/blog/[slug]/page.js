@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowBigLeft } from 'lucide-react';
 
 const fadeIn = {
@@ -65,31 +66,27 @@ export default function PostPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-8">
-        {/* Spinner Container */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="flex flex-col items-center gap-4"
-        >
-          {/* Animated Spinner */}
-          <div className="relative inline-block w-12 h-12">
-            <div className="absolute w-full h-full border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+      <div className="bg-base-100 min-h-screen px-4">
+        <div className="container mx-auto max-w-4xl mt-24 border-2 border-base-300 rounded-lg overflow-hidden bg-base-200/40">
+          <div className="w-full h-80 bg-base-300 animate-pulse" />
+          <div className="p-6 space-y-4">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-base-300 animate-pulse" />
+              <div className="space-y-2">
+                <div className="h-3 w-16 bg-base-300 animate-pulse rounded" />
+                <div className="h-4 w-32 bg-base-300 animate-pulse rounded" />
+              </div>
+            </div>
+            <div className="h-9 w-3/4 bg-base-300 animate-pulse rounded" />
+            <div className="h-4 w-40 bg-base-300 animate-pulse rounded" />
+            <div className="space-y-3 pt-4">
+              <div className="h-4 w-full bg-base-300 animate-pulse rounded" />
+              <div className="h-4 w-full bg-base-300 animate-pulse rounded" />
+              <div className="h-4 w-5/6 bg-base-300 animate-pulse rounded" />
+              <div className="h-4 w-2/3 bg-base-300 animate-pulse rounded" />
+            </div>
           </div>
-
-          {/* Loading Text */}
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="flex flex-col items-center gap-2"
-          >
-            <span className="text-xl font-medium text-primary">
-              Loading Post Content
-            </span>
-          </motion.div>
-        </motion.div>
+        </div>
       </div>
     );
   }
@@ -120,13 +117,15 @@ export default function PostPage() {
           {/* Cover Image with Fallback */}
           <motion.figure
             variants={slideUp}
-            className="mb-8   overflow-hidden shadow-lg"
+            className="mb-8 relative w-full aspect-[16/9] overflow-hidden shadow-lg"
           >
-            <img
-              src={post.coverImage}
+            <Image
+              src={post.coverImage || '/imgs/Logo.png'}
               alt={post.title || 'Article cover image'}
-              className="w-full h-auto object-cover border-b-2 border-primary rounded-t-md"
-              loading="eager"
+              fill
+              sizes="(max-width: 896px) 100vw, 896px"
+              className="object-cover border-b-2 border-primary rounded-t-md"
+              priority
             />
           </motion.figure>
 
@@ -134,9 +133,11 @@ export default function PostPage() {
           <header className="mb-12 px-5">
             <motion.div variants={slideUp} className="mt-4 flex items-center gap-4">
               {post.userImage && (
-                <img
+                <Image
                   src={post.userImage}
                   alt="Author"
+                  width={48}
+                  height={48}
                   className="w-12 h-12 rounded-full object-cover"
                 />
               )}
