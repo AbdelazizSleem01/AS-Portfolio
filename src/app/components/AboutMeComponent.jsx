@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect } from "react";
+import Image from "next/image";
 import { motion, useAnimation, useInView } from "framer-motion";
 import Link from "next/link";
 import {
@@ -131,12 +132,13 @@ const AboutMeComponent = () => {
                     whileHover={{ scale: 1.03 }}
                     transition={{ type: "spring", stiffness: 300 }}
                   >
-                    <motion.img
-                      className="w-40 h-40 sm:w-52 sm:h-52 lg:w-64 lg:h-64 object-cover rounded-full shadow-xl border-4 border-primary/20"
+                    <Image
+                      className="w-40 h-40 sm:w-52 sm:h-52 lg:w-64 lg:h-64 object-cover rounded-full shadow-xl border-4 border-primary/20 transition-transform duration-300 hover:scale-105"
                       src="/imgs/my-img.jpg"
                       alt="Abdelaziz Sleem"
-                      whileHover={{ scale: 1.05 }}
-                      transition={{ duration: 0.3 }}
+                      width={256}
+                      height={256}
+                      sizes="(max-width: 640px) 160px, (max-width: 1024px) 208px, 256px"
                     />
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                       {skills.map((skill, index) => (
@@ -158,7 +160,7 @@ const AboutMeComponent = () => {
                           }}
                         >
                           <div className={`p-1.5 sm:p-2 rounded-lg bg-gradient-to-br ${skill.color}`}>
-                            <skill.icon className="text-xs sm:text-sm text-base-100" />
+                            <skill.icon className="text-xs sm:text-sm text-base-100" aria-hidden="true" />
                           </div>
                         </motion.div>
                       ))}

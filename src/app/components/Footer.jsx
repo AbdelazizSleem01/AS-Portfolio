@@ -147,24 +147,25 @@ const Footer = () => {
                         whileHover={{ y: -5 }}
                         transition={{ type: 'spring', stiffness: 300 }}
                     >
-                        <motion.h1
+                        <motion.div
                             whileHover={{ scale: 1.02 }}
                             className="text-white font-extrabold"
                         >
                             <div className="flex items-center gap-4">
                                 <Link href={'/'} title="My LOGO" className="flex items-center gap-2 text-xl font-semibold text-base-100 bg-neutral rounded-lg px-2 hover:bg-neutral/90 transition-all">
-                                    <motion.img
+                                    <Image
                                         src={theme === "dark" ? "/new-logo.png" : "/red-logo.png"}
                                         alt="Abdelaziz Sleem Logo"
+                                        width={48}
+                                        height={31}
+                                        sizes="48px"
                                         className="w-12 h-12 object-contain"
-                                        animate={{ rotate: [0, 5, -5, 0] }}
-                                        transition={{ repeat: Infinity, duration: 4 }}
                                     />
                                     Abdelaziz Sleem
-                                    <CodeXmlIcon className="text-base-100" />
+                                    <CodeXmlIcon className="text-base-100" aria-hidden="true" />
                                 </Link>
                             </div>
-                        </motion.h1>
+                        </motion.div>
                         <motion.p
                             className="mt-[18px] text-[15px] font-normal text-white/[80%]"
                             variants={itemVariants}
@@ -288,9 +289,9 @@ const Footer = () => {
                             className="text-center mb-6"
                             whileHover={{ scale: 1.02 }}
                         >
-                            <h3 className="text-white text-xl font-semibold mb-2">
+                            <h2 className="text-white text-xl font-semibold mb-2">
                                 Stay Updated with My Work
-                            </h3>
+                            </h2>
                             <p className="text-white/80 text-sm">
                                 Subscribe to get notifications about new projects and articles
                             </p>

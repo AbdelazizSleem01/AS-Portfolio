@@ -269,7 +269,7 @@ export default function HomePage() {
                 whileHover={{ scale: 1.05, y: -2 }}
                 transition={{ delay: index * 0.1 }}
               >
-                <tech.icon style={{ color: tech.color }} />
+                <tech.icon style={{ color: tech.color }} aria-hidden="true" />
                 <span className="text-sm font-medium">{tech.name}</span>
               </motion.div>
             ))}
@@ -315,7 +315,7 @@ export default function HomePage() {
                 className="px-5 py-2 text-sm bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center justify-center gap-3 transition-all duration-300"
                 data-cursor-hover
               >
-                <Image src="/imgs/mostaql.png" alt="Mostaql" width={18} height={18} />
+                <Image src="/imgs/mostaql.png" alt="" width={18} height={18} />
                 <span>Mostaql</span>
               </Link>
             )}

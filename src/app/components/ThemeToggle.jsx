@@ -1,11 +1,12 @@
 'use client';
 import { MoonIcon, SunIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { motion } from 'framer-motion';
 
 export default function ThemeToggle({ compact = false }) {
   const [theme, setTheme] = useState('light');
   const [mounted, setMounted] = useState(false);
+  const labelId = useId();
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') || 'light';
@@ -49,9 +50,9 @@ export default function ThemeToggle({ compact = false }) {
         checked={theme === 'dark'}
         onChange={toggleTheme}
         className="sr-only"
-        aria-labelledby="theme-toggle-label"
+        aria-labelledby={labelId}
       />
-      <span id="theme-toggle-label" className="sr-only">
+      <span id={labelId} className="sr-only">
         Dark Mode
       </span>
       <div
