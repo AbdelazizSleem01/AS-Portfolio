@@ -15,34 +15,35 @@ import AIChatWidget from "./components/AIChatWidget";
 export const metadata = {
   title: {
     default: "Abdelaziz Sleem | Fullstack Developer | React, Next.js, Node.js Expert",
-    template: "Abdelaziz Sleem | %s | Fullstack Developer",
+    template: "%s | Abdelaziz Sleem — Fullstack Developer",
   },
-  description: "Abdelaziz Sleem: Fullstack Developer specializing in React, Next.js, and Node.js. Discover my portfolio and hire a freelance developer today!",
+  description: "Abdelaziz Sleem is a Fullstack Developer specializing in Next.js, React, TypeScript, Node.js, and MongoDB. Explore 30+ projects, technical articles, and hire a freelance software engineer.",
   applicationName: "Abdelaziz Sleem Portfolio",
-  metadataBase: new URL("https://as-portfolio-ten.vercel.app/"),
+  metadataBase: new URL("https://abdelaziz-sleem.vercel.app"),
   alternates: {
-    canonical: "https://as-portfolio-ten.vercel.app/",
+    canonical: "/",
   },
   other: {
     "google-adsense-account": "ca-pub-1270698221637999",
   },
   keywords: [
+    "Abdelaziz Sleem",
+    "عبد العزيز سليم",
     "Fullstack Developer",
     "Freelance Developer",
-    "Frontend Development",
-    "React Developer",
     "Next.js Developer",
+    "React Developer",
     "Node.js Developer",
     "MongoDB Developer",
-    "JavaScript Developer",
-    "Tailwind CSS",
-    "Web Development",
-    "Freelance Developer Egypt",
-    "Responsive Web Design",
+    "TypeScript Developer",
+    "Frontend Development",
+    "Backend Development",
+    "Fullstack Developer Egypt",
+    "Web Performance Optimization",
   ],
   authors: [{
     name: "Abdelaziz Sleem",
-    url: "https://as-portfolio-ten.vercel.app/"
+    url: "https://abdelaziz-sleem.vercel.app/"
   }],
   creator: "Abdelaziz Sleem",
   publisher: "Abdelaziz Sleem",
@@ -67,14 +68,14 @@ export const metadata = {
   manifest: '/site.webmanifest',
   openGraph: {
     title: "Abdelaziz Sleem | Fullstack Developer | React, Next.js, Node.js Expert",
-    description: "Passionate Fullstack Developer specializing in React, Next.js, Node.js, and MongoDB. Hire a freelance developer for your next project!",
-    url: "https://as-portfolio-ten.vercel.app/",
+    description: "Fullstack Developer specializing in Next.js, React, Node.js, and MongoDB. Explore projects, experience, and freelance services.",
+    url: "https://abdelaziz-sleem.vercel.app/",
     siteName: "Abdelaziz Sleem Portfolio",
     images: [
       {
-        url: "https://as-portfolio-ten.vercel.app/imgs/my-img.jpg",
-        width: 1200,
-        height: 630,
+        url: "https://abdelaziz-sleem.vercel.app/imgs/my-img.jpg",
+        width: 848,
+        height: 1024,
         alt: "Abdelaziz Sleem - Fullstack Developer",
       },
     ],
@@ -84,9 +85,9 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Abdelaziz Sleem | Fullstack Developer | React, Next.js, Node.js Expert",
-    description: "Passionate Fullstack Developer specializing in React, Next.js, Node.js, and MongoDB. Hire a freelance developer for your next project!",
+    description: "Fullstack Developer specializing in Next.js, React, Node.js, and MongoDB. Explore projects and freelance services.",
     creator: "@AbdelazizSleem",
-    images: ["https://as-portfolio-ten.vercel.app/imgs/my-img.jpg"],
+    images: ["https://abdelaziz-sleem.vercel.app/imgs/my-img.jpg"],
   },
   robots: {
     index: true,
@@ -104,37 +105,73 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  const personJsonLd = {
+  const siteUrl = "https://abdelaziz-sleem.vercel.app";
+  const structuredData = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Abdelaziz Sleem",
-    url: "https://as-portfolio-ten.vercel.app/",
-    jobTitle: "Fullstack Developer",
-    description:
-      "Passionate Fullstack Developer specializing in React, Next.js, Node.js, and MongoDB. Freelance Developer creating responsive, user-friendly websites.",
-    skills: [
-      "React",
-      "Next.js",
-      "Node.js",
-      "MongoDB",
-      "JavaScript",
-      "Tailwind CSS",
-      "Web Development",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": `${siteUrl}/#person`,
+        name: "Abdelaziz Sleem",
+        alternateName: "عبد العزيز سليم",
+        url: `${siteUrl}/`,
+        image: `${siteUrl}/imgs/my-img.jpg`,
+        jobTitle: "Fullstack Developer & Software Engineer",
+        description:
+          "Fullstack Developer with 3+ years of experience building 30+ production web applications using Next.js, React, TypeScript, Node.js, and MongoDB.",
+        email: "mailto:abdelazizsleem957@gmail.com",
+        telephone: "+201012105407",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Benha",
+          addressRegion: "Qalyubia",
+          addressCountry: "EG",
+        },
+        knowsAbout: [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "JavaScript",
+          "Node.js",
+          "Express.js",
+          "MongoDB",
+          "Tailwind CSS",
+          "REST APIs",
+          "Web Performance Optimization",
+          "Web Security",
+        ],
+        sameAs: [
+          "https://github.com/AbdelazizSleem01",
+          "https://www.linkedin.com/in/abdelaziz-sleem-600a1027a/",
+          "https://mostaql.com/u/Zezosleen/portfolio",
+          "https://www.facebook.com/profile.php?id=100028557526450",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        name: "Abdelaziz Sleem Portfolio",
+        url: `${siteUrl}/`,
+        description:
+          "Official portfolio of Abdelaziz Sleem, Fullstack Developer specializing in React, Next.js, Node.js, and MongoDB.",
+        publisher: { "@id": `${siteUrl}/#person` },
+        inLanguage: "en-US",
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": `${siteUrl}/#service`,
+        name: "Abdelaziz Sleem — Full-Stack Web Development Services",
+        url: `${siteUrl}/My-Service`,
+        provider: { "@id": `${siteUrl}/#person` },
+        areaServed: "Worldwide",
+        serviceType: [
+          "Full-Stack Web Development",
+          "Frontend Engineering (Next.js & React)",
+          "Backend & API Architecture (Node.js & MongoDB)",
+          "Performance & Security Optimization",
+        ],
+      },
     ],
-    sameAs: [
-      "https://github.com/AbdelazizSleem01",
-      "https://www.linkedin.com/in/abdelaziz-sleem-600a1027a/",
-    ],
-    image: "https://as-portfolio-ten.vercel.app/imgs/my-img.jpg",
-  };
-
-  const websiteJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Abdelaziz Sleem Portfolio",
-    url: "https://as-portfolio-ten.vercel.app/",
-    description:
-      "Portfolio of Abdelaziz Sleem, a Fullstack Developer specializing in React, Next.js, Node.js, and MongoDB.",
   };
 
   return (
@@ -142,11 +179,7 @@ export default function RootLayout({ children }) {
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         <ThemeProvider attribute="class" defaultTheme="dark">
           <ClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}>

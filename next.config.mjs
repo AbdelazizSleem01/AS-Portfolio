@@ -56,7 +56,7 @@ const nextConfig = {
     const allowedOrigin =
       process.env.NEXT_PUBLIC_ALLOWED_ORIGINS ||
       process.env.NEXT_PUBLIC_BASE_URL ||
-      'https://as-portfolio-ten.vercel.app';
+      'https://abdelaziz-sleem.vercel.app';
 
     const securityHeaders = [
       {

@@ -13,6 +13,6 @@ export default function robots() {
         '/api/',
       ],
     },
-    sitemap: 'https://as-portfolio-ten.vercel.app/sitemap.xml',
+    sitemap: 'https://abdelaziz-sleem.vercel.app/sitemap.xml',
   };
 }

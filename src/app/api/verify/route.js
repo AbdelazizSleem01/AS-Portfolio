@@ -3,13 +3,14 @@ import connectDB from "../../../../lib/mongodb";
 import Subscription from "../../../../models/Subscription";
 
 export async function GET(req) {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://abdelaziz-sleem.vercel.app";
   try {
     const { searchParams } = new URL(req.url);
     const token = searchParams.get("token");
 
     if (!token || typeof token !== "string" || token.length < 16) {
       return NextResponse.redirect(
-        `https://as-portfolio-ten.vercel.app/verify/error?code=invalid_token`
+        `${baseUrl}/verify/error?code=invalid_token`
       );
     }
 
@@ -18,7 +19,7 @@ export async function GET(req) {
 
     if (!subscriber) {
       return NextResponse.redirect(
-        `https://as-portfolio-ten.vercel.app/verify/error?code=invalid_token`
+        `${baseUrl}/verify/error?code=invalid_token`
       );
     }
 
@@ -27,7 +28,7 @@ export async function GET(req) {
       subscriber.verificationTokenExpires.getTime() < Date.now()
     ) {
       return NextResponse.redirect(
-        `https://as-portfolio-ten.vercel.app/verify/error?code=expired_token`
+        `${baseUrl}/verify/error?code=expired_token`
       );
     }
 
@@ -38,11 +39,11 @@ export async function GET(req) {
     await subscriber.save();
 
     return NextResponse.redirect(
-      `https://as-portfolio-ten.vercel.app/verify/success`
+      `${baseUrl}/verify/success`
     );
   } catch (error) {
     return NextResponse.redirect(
-      `https://as-portfolio-ten.vercel.app/verify/error?code=server_error`
+      `${baseUrl}/verify/error?code=server_error`
     );
   }
 }

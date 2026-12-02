@@ -1,0 +1,36 @@
+# Abdelaziz Sleem — Full-Stack Developer & Software Engineer
+
+> Official portfolio of Abdelaziz Sleem (عبد العزيز سليم), a Full-Stack Developer specializing in Next.js, React, Node.js, TypeScript, and MongoDB. Based in Egypt, available for remote full-time roles and freelance projects worldwide.
+
+## Core Identity
+- **Name:** Abdelaziz Sleem (عبد العزيز سليم)
+- **Role:** Full-Stack Developer / Software Engineer
+- **Experience:** 3+ years building 30+ production web applications
+- **Location:** Benha, Qalyubia, Egypt (Available Worldwide / Remote)
+- **Website:** https://abdelaziz-sleem.vercel.app/
+- **Email:** abdelazizsleem957@gmail.com
+- **Phone / WhatsApp:** +20 101 210 5407
+
+## Social & Profiles
+- [GitHub](https://github.com/AbdelazizSleem01)
+- [LinkedIn](https://www.linkedin.com/in/abdelaziz-sleem-600a1027a/)
+- [Mostaql Portfolio](https://mostaql.com/u/Zezosleen/portfolio)
+
+## Technical Expertise
+- **Frontend:** Next.js (App Router), React, TypeScript, JavaScript, Tailwind CSS, Framer Motion, DaisyUI, Shadcn UI
+- **Backend & Databases:** Node.js, Express, MongoDB, Mongoose, REST APIs, NextAuth / Clerk Authentication
+- **Performance & Security:** Core Web Vitals optimization, SSR/ISR caching, input sanitization, rate limiting, OWASP hardening
+
+## Services Offered
+- Full-Stack Web Application Development (Next.js + Node.js + MongoDB)
+- High-Converting Portfolio, SaaS & E-Commerce Platforms
+- Performance Optimization (Core Web Vitals & Lighthouse) & Security Hardening
+- Technical Consulting & UI/UX Implementation
+
+## Key Pages
+- [Home](https://abdelaziz-sleem.vercel.app/): Overview, skills, experience, featured projects, certificates, and client feedback
+- [Projects](https://abdelaziz-sleem.vercel.app/projects-page): Complete portfolio of live web applications and open-source repositories
+- [Services](https://abdelaziz-sleem.vercel.app/My-Service): Freelance & full-stack engineering services
+- [Blog](https://abdelaziz-sleem.vercel.app/blog): Technical articles and tutorials
+- [About](https://abdelaziz-sleem.vercel.app/aboutMe): Background, skills, and engineering approach
+- [Contact](https://abdelaziz-sleem.vercel.app/ContactMe): Direct inquiry form and contact details

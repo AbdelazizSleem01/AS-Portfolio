@@ -344,7 +344,7 @@ const normalizePathname = (rawUrl) => {
   try {
     const parsed = rawUrl.startsWith('http')
       ? new URL(rawUrl)
-      : new URL(rawUrl, 'https://as-portfolio-ten.vercel.app');
+      : new URL(rawUrl, 'https://abdelaziz-sleem.vercel.app');
     const clean = parsed.pathname.replace(/\/+$/, '') || '/';
     return clean.slice(0, 200);
   } catch {
@@ -374,7 +374,7 @@ const normalizeReferrer = (rawReferrer, requestHost) => {
 const allowedOrigin =
   process.env.NEXT_PUBLIC_ALLOWED_ORIGINS ||
   process.env.NEXT_PUBLIC_BASE_URL ||
-  'https://as-portfolio-ten.vercel.app';
+  'https://abdelaziz-sleem.vercel.app';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': allowedOrigin,
