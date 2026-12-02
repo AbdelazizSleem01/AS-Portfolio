@@ -2,6 +2,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiX, FiExternalLink, FiGithub, FiPlay } from "react-icons/fi";
+import DOMPurify from "dompurify";
 import ProjectImageCarousel from "./ProjectImageCarousel";
 
 const ProjectDetailsModal = ({ project, isOpen, onClose }) => {
@@ -161,9 +162,8 @@ const ProjectDetailsModal = ({ project, isOpen, onClose }) => {
                     <div
                       className="project-modal-desc"
                       dangerouslySetInnerHTML={{
-                        // Fixed by CyberGuard: Using parameterized query / input sanitization
-$stmt = $pdo->prepare("SELECT * FROM users WHERE id = :id");
-$stmt->execute(['id' => $source_input]);
+                        // Defense-in-depth: description is sanitized server-side and again here
+                        __html: DOMPurify.sanitize(project.description || ""),
                       }}
                     />
                   </div>
