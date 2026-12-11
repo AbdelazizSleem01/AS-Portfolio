@@ -59,7 +59,7 @@ const HomePageExperience = () => {
               Work Experience
             </h2>
           </div>
-          <p className="text-base sm:text-xl text-base-content/70 max-w-2xl mx-auto px-2">
+          <p className="text-base sm:text-xl text-base-content/85 max-w-2xl mx-auto px-2">
             My professional journey and the companies I've helped build amazing products with
           </p>
           <div className="w-24 h-1 bg-gradient-to-r from-primary to-secondary mx-auto mt-4 rounded-full" />
@@ -119,7 +119,7 @@ const HomePageExperience = () => {
                     {/* Description content */}
                     {exp.description && (
                       <div
-                        className="mt-4 sm:mt-6 prose prose-sm max-w-none text-xs sm:text-sm text-base-content/70 leading-relaxed border-t border-base-200 pt-3 sm:pt-4 flex-grow"
+                        className="mt-4 sm:mt-6 prose prose-sm max-w-none text-xs sm:text-sm text-base-content/85 [&_strong]:text-base-content leading-relaxed border-t border-base-200 pt-3 sm:pt-4 flex-grow"
                         dangerouslySetInnerHTML={{ __html: exp.description }}
                       />
                     )}
