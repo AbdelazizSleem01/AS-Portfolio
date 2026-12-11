@@ -1,5 +1,6 @@
 "use client";
-import { CodeXmlIcon, Menu, X } from "lucide-react";
+import { Menu, PlayCircle, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -13,12 +14,16 @@ import {
   FiFolder,
   FiMail,
   FiShield,
-  FiUser,
 } from "react-icons/fi";
+
+const PromoVideoModal = dynamic(() => import("./PromoVideoModal"), {
+  ssr: false,
+});
 
 function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [isPromoOpen, setIsPromoOpen] = useState(false);
   const [activeLink, setActiveLink] = useState("");
   const [mounted, setMounted] = useState(false);
   const theme = useCurrentTheme();
@@ -122,6 +127,7 @@ function Navbar() {
   ];
 
   return (
+    <>
     <nav className="fixed top-0 left-0 w-full z-50 bg-base-100 shadow-lg px-4 sm:px-6 py-3 flex items-center justify-between">
       {/* Logo */}
       <div className="flex items-center gap-2 sm:gap-4 shrink-0">
@@ -188,6 +194,27 @@ function Navbar() {
             </Link>
           </motion.div>
         ))}
+
+        {/* Promo Video Button */}
+        <motion.div className="relative group">
+          <button
+            type="button"
+            onClick={() => setIsPromoOpen(true)}
+            title="Watch Platform Promo Video"
+            className="flex items-center gap-1.5 px-2 xl:px-3 py-2 text-sm xl:text-base font-medium text-primary hover:bg-primary/10 rounded-md transition-colors whitespace-nowrap"
+          >
+            <PlayCircle className="w-4 h-4" aria-hidden="true" />
+            <span className="relative">
+              Promo
+              <motion.span
+                variants={underlineVariants}
+                initial="hidden"
+                whileHover="hover"
+                className="absolute -bottom-1 left-0 w-full h-[2px] bg-primary origin-left"
+              />
+            </span>
+          </button>
+        </motion.div>
       </div>
 
       {/* Right side: ThemeToggle */}
@@ -226,6 +253,25 @@ function Navbar() {
 
           <motion.div
             variants={{
+              open: { y: 0, opacity: 1, transition: { delay: navLinks.length * 0.08, duration: 0.4 } },
+              closed: { y: 20, opacity: 0 },
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                setIsPromoOpen(true);
+              }}
+              className="w-full text-left flex items-center gap-2 px-5 py-3 text-base sm:text-lg font-medium text-primary hover:bg-primary/10 rounded-lg transition-colors border-b border-primary/30"
+            >
+              <PlayCircle className="w-5 h-5" aria-hidden="true" />
+              <span>Promo</span>
+            </button>
+          </motion.div>
+
+          <motion.div
+            variants={{
               open: { opacity: 1, transition: { delay: 0.5 } },
               closed: { opacity: 0 },
             }}
@@ -236,6 +282,26 @@ function Navbar() {
         </div>
       </motion.div>
     </nav>
+
+    {/* Mobile Floating Promo Button (Bottom-Left) */}
+    <button
+      type="button"
+      onClick={() => setIsPromoOpen(true)}
+      aria-label="Watch Promo Video"
+      className="lg:hidden fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-50 flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-primary text-primary-content shadow-xl border border-white/15 hover:scale-105 active:scale-95 transition-transform"
+    >
+      <PlayCircle className="w-5 h-5" aria-hidden="true" />
+      <span className="text-xs sm:text-sm font-semibold">Promo</span>
+    </button>
+
+    {/* Lazy-loaded Promo Video Modal (0 KB loaded until opened) */}
+    {isPromoOpen && (
+      <PromoVideoModal
+        isOpen={isPromoOpen}
+        onClose={() => setIsPromoOpen(false)}
+      />
+    )}
+    </>
   );
 }
 
