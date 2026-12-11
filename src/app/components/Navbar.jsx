@@ -283,15 +283,18 @@ function Navbar() {
       </motion.div>
     </nav>
 
-    {/* Mobile Floating Promo Button (Bottom-Left) */}
+    {/* Mobile Floating Promo Button (Bottom-Left, circular matching AIChatWidget) */}
     <button
       type="button"
       onClick={() => setIsPromoOpen(true)}
       aria-label="Watch Promo Video"
-      className="lg:hidden fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-50 flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-primary text-primary-content shadow-xl border border-white/15 hover:scale-105 active:scale-95 transition-transform"
+      title="Watch Promo Video"
+      className="lg:hidden fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-50 group cursor-pointer"
     >
-      <PlayCircle className="w-5 h-5" aria-hidden="true" />
-      <span className="text-xs sm:text-sm font-semibold">Promo</span>
+      <span className="absolute inset-0 bg-primary/20 dark:bg-primary/30 rounded-full blur-xl group-hover:bg-primary/40 transition-all duration-300 scale-125 pointer-events-none" />
+      <span className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-base-100/90 dark:bg-base-200/90 backdrop-blur-md shadow-2xl flex items-center justify-center border border-primary/25 group-hover:border-primary/60 group-hover:scale-110 active:scale-95 transition-all duration-300">
+        <PlayCircle className="w-6 h-6 sm:w-7 sm:h-7 text-primary" aria-hidden="true" />
+      </span>
     </button>
 
     {/* Lazy-loaded Promo Video Modal (0 KB loaded until opened) */}
