@@ -142,6 +142,7 @@ function Navbar() {
             width={64}
             height={42}
             sizes="(max-width: 640px) 40px, 64px"
+            quality={65}
             priority
             className="w-10 h-10 sm:w-16 sm:h-16 object-contain filter drop-shadow transition-transform duration-300 group-hover:scale-110"
           />

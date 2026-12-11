@@ -1,16 +1,13 @@
-import { ToastContainer } from "react-toastify";
 import "./globals.css";
-import "../app/components/AdminStyle.css";
-import { ClerkProvider } from '@clerk/nextjs';
+import ConditionalClerkProvider from "./components/ConditionalClerkProvider";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import VisitTracker from "./components/VisitTracker";
 import { ThemeProvider } from "next-themes"; 
 import { Suspense } from "react";
-import 'react-toastify/dist/ReactToastify.css';
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next"
-import AIChatWidget from "./components/AIChatWidget";
+import ClientOverlays from "./components/ClientOverlays";
 
 export const metadata = {
   title: {
@@ -182,7 +179,7 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         <ThemeProvider attribute="class" defaultTheme="dark">
-          <ClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}>
+          <ConditionalClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}>
             <Suspense fallback={
               <div className="flex justify-center items-center h-screen w-screen bg-base-100 text-base-content">
                 <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -191,13 +188,12 @@ export default function RootLayout({ children }) {
               <VisitTracker />
               <Navbar />
               <main id="main-content">{children}</main>
-              <ToastContainer />
+              <ClientOverlays />
               <Analytics />
               <SpeedInsights />
               <Footer />
-              <AIChatWidget />
             </Suspense>
-          </ClerkProvider>
+          </ConditionalClerkProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,7 +1,7 @@
 import dynamic from "next/dynamic";
 import HomePage from "./components/HomePage";
-import AboutMeComponent from "./components/AboutMeComponent";
 
+const AboutMeComponent = dynamic(() => import("./components/AboutMeComponent"));
 const BrandVideoShowcase = dynamic(() => import("./components/BrandVideoShowcase"));
 const HomePageExperience = dynamic(() => import("./components/Experience/HomePageExperience"));
 const HomePageProjects = dynamic(() => import("./components/Projects/HomePageProjects"));
