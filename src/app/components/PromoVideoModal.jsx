@@ -173,10 +173,14 @@ export default function PromoVideoModal({ isOpen, onClose }) {
             exit={{ opacity: 0, scale: 0.94, y: 16 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl rounded-2xl sm:rounded-3xl bg-base-200 border border-primary/30 shadow-2xl overflow-hidden flex flex-col"
+            className={
+              isFullscreen
+                ? "w-screen h-screen max-w-none rounded-none bg-base-200 flex flex-col overflow-hidden"
+                : "w-full max-w-4xl rounded-2xl sm:rounded-3xl bg-base-200 border border-primary/30 shadow-2xl overflow-hidden flex flex-col"
+            }
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5 bg-base-300/60 border-b border-base-content/10">
+            <div className="shrink-0 flex items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5 bg-base-300/60 border-b border-base-content/10">
               <div className="flex items-center gap-2.5">
                 <div className="p-1.5 rounded-xl bg-primary/15 text-primary">
                   <PlayCircle className="w-5 h-5" aria-hidden="true" />
@@ -199,7 +203,9 @@ export default function PromoVideoModal({ isOpen, onClose }) {
 
             {/* Clean Video Stage (No native controls covering bottom of video) */}
             <div
-              className="relative aspect-video w-full bg-black cursor-pointer group"
+              className={`relative w-full bg-black cursor-pointer group ${
+                isFullscreen ? "flex-1 min-h-0" : "aspect-video"
+              }`}
               onClick={togglePlay}
             >
               <video
@@ -231,7 +237,7 @@ export default function PromoVideoModal({ isOpen, onClose }) {
             </div>
 
             {/* Custom Site-Styled Control Bar (Below video, matching theme) */}
-            <div className="px-4 py-3 sm:px-6 sm:py-3.5 bg-base-200/95 border-t border-base-content/10 space-y-2.5">
+            <div className="shrink-0 px-4 py-3 sm:px-6 sm:py-3.5 bg-base-200/95 border-t border-base-content/10 space-y-2.5">
               {/* Interactive Seek Bar */}
               <div
                 ref={progressRef}
