@@ -115,7 +115,7 @@ const AboutMeComponent = () => {
               </h2>
             </motion.div>
             <p className="text-xl text-base-content/70 max-w-2xl mx-auto mb-6">
-              Passionate developer crafting digital experiences that make a difference
+              Building Arabic-first ERP systems, RBAC dashboards, and AI-powered web applications
             </p>
             <div className="w-32 h-1.5 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full" />
           </motion.div>
@@ -172,13 +172,12 @@ const AboutMeComponent = () => {
                       <div className="p-2 bg-gradient-to-r from-primary to-secondary rounded-lg">
                         <FiAward className="text-xl text-base-100" />
                       </div>
-                      <h3 className="text-xl sm:text-2xl font-bold text-base-content">Fullstack Developer</h3>
+                      <h3 className="text-xl sm:text-2xl font-bold text-base-content">Full Stack Developer</h3>
                     </div>
 
                     <p className="text-sm sm:text-base leading-relaxed text-base-content/80">
-                      Hi, I'm <span className="font-bold text-primary">Abdelaziz Sleem</span>, a passionate{" "}
-                      <span className="font-bold text-primary">Fullstack Developer</span> with expertise in modern web technologies.
-                      I specialize in creating responsive, performant applications that deliver exceptional user experiences.
+                      I&apos;m <span className="font-bold text-primary">Abdelaziz Sleem</span>, a{" "}
+                      <span className="font-bold text-primary">Full Stack Developer</span> specializing in Next.js, React, TypeScript, Node.js, and MongoDB. I build production business systems — including medical platforms, ERP dashboards, e-learning products, and e-commerce workflows — with a strong focus on Arabic-first/RTL experiences, role-based access, documented REST APIs, and performance.
                     </p>
 
                     <div className="grid gap-3 mt-5">
@@ -206,54 +205,29 @@ const AboutMeComponent = () => {
                         </div>
                         <div className="flex-1 text-sm sm:text-base text-left">
                           <span className="font-bold text-base-content block sm:inline sm:mr-2">Tools:</span>
-                          <span className="text-base-content/75">DaisyUI, ShadCn, Git, Figma</span>
+                          <span className="text-base-content/75">DaisyUI, shadcn/ui, Git, Figma</span>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 sm:gap-4 mt-6">
-                  {stats.map((stat, index) => {
-                    const IconComponent = stat.icon;
-                    return (
-                      <motion.div
-                        key={stat.label}
-                        variants={itemVariants}
-                        whileHover={{ scale: 1.05, y: -2 }}
-                        className="bg-base-100 rounded-2xl p-2.5 sm:p-4 text-center border border-base-300/80 min-w-0 flex flex-col items-center justify-between shadow-sm"
-                      >
-                        <div className="flex justify-center mb-1 sm:mb-2">
-                          <div className="p-2 sm:p-2.5 bg-primary/10 rounded-xl text-primary flex items-center justify-center">
-                            <IconComponent className="text-lg sm:text-xl" />
-                          </div>
-                        </div>
-                        <div className="text-lg sm:text-2xl font-extrabold text-primary mb-0.5 sm:mb-1 leading-tight">
-                          {stat.number}
-                        </div>
-                        <div className="text-[11px] sm:text-xs text-base-content/80 font-semibold leading-tight text-center break-words w-full px-0.5">
-                          {stat.label}
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
               </motion.div>
 
               <motion.div
-                className="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-3xl p-5 sm:p-6 border border-primary/20"
+                dir="rtl"
+                lang="ar"
+                className="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-3xl p-5 sm:p-6 border border-primary/20 text-right"
                 variants={itemVariants}
               >
                 <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
                   <div className="p-2 bg-primary/20 rounded-lg">
                     <FiUser className="text-primary text-xl" />
                   </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-base-content">My Vision</h3>
+                  <h3 className="text-lg sm:text-xl font-bold text-base-content">نبذة بالعربية</h3>
                 </div>
                 <p className="text-sm sm:text-base text-base-content/80 leading-relaxed">
-                  I aspire to become a <span className="font-bold text-primary">leading influencer</span> in the tech industry,
-                  delivering innovative solutions while mentoring the next generation of developers through open-source contributions
-                  and knowledge sharing.
+                  أنا <span className="font-bold text-primary">عبد العزيز سليم</span>، مطور Full Stack متخصص في Next.js وReact وTypeScript وNode.js وMongoDB. أبني أنظمة أعمال إنتاجية تشمل منصات طبية ولوحات ERP ومنصات تعليمية وتجارة إلكترونية، مع تركيز قوي على تجربة عربية RTL وصلاحيات المستخدمين وواجهات API الموثقة والأداء.
                 </p>
               </motion.div>
 

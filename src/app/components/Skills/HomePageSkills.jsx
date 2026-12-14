@@ -5,15 +5,17 @@ import { toast } from "react-toastify";
 import { motion, AnimatePresence } from "framer-motion";
 import { Code, Plus, Star, TrendingUp, Filter, Search } from "lucide-react";
 
-export default function HomePageSkills() {
-    const [skills, setSkills] = useState([]);
-    const [loading, setLoading] = useState(true);
+export default function HomePageSkills({ initialSkills = [] }) {
+    const [skills, setSkills] = useState(initialSkills);
+    const [loading, setLoading] = useState(initialSkills.length === 0);
     const [error, setError] = useState(null);
     const [displayCount, setDisplayCount] = useState(12);
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("all");
 
     useEffect(() => {
+        if (initialSkills.length > 0) return;
+
         const fetchSkills = async () => {
             try {
                 const response = await fetch(`/api/skills`);

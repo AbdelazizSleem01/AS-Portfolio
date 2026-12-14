@@ -11,10 +11,10 @@ import ClientOverlays from "./components/ClientOverlays";
 
 export const metadata = {
   title: {
-    default: "Abdelaziz Sleem | Fullstack Developer | React, Next.js, Node.js Expert",
-    template: "%s | Abdelaziz Sleem — Fullstack Developer",
+    default: "Abdelaziz Sleem | Full Stack Developer — Next.js, TypeScript, Node.js",
+    template: "%s | Abdelaziz Sleem — Full Stack Developer",
   },
-  description: "Abdelaziz Sleem is a Fullstack Developer specializing in Next.js, React, TypeScript, Node.js, and MongoDB. Explore 30+ projects, technical articles, and hire a freelance software engineer.",
+  description: "Full Stack Developer building Arabic-first ERP systems, dashboards, and AI-powered web apps with Next.js, TypeScript, and Node.js. 4+ years, 30+ production web applications.",
   applicationName: "Abdelaziz Sleem Portfolio",
   metadataBase: new URL("https://abdelaziz-sleem.vercel.app"),
   alternates: {
@@ -26,7 +26,8 @@ export const metadata = {
   keywords: [
     "Abdelaziz Sleem",
     "عبد العزيز سليم",
-    "Fullstack Developer",
+    "Full Stack Developer",
+    "Arabic-first ERP",
     "Freelance Developer",
     "Next.js Developer",
     "React Developer",
@@ -35,7 +36,7 @@ export const metadata = {
     "TypeScript Developer",
     "Frontend Development",
     "Backend Development",
-    "Fullstack Developer Egypt",
+    "Full Stack Developer Egypt",
     "Web Performance Optimization",
   ],
   authors: [{
@@ -64,25 +65,26 @@ export const metadata = {
   },
   manifest: '/site.webmanifest',
   openGraph: {
-    title: "Abdelaziz Sleem | Fullstack Developer | React, Next.js, Node.js Expert",
-    description: "Fullstack Developer specializing in Next.js, React, Node.js, and MongoDB. Explore projects, experience, and freelance services.",
+    title: "Abdelaziz Sleem — Arabic-first ERP, dashboards & AI web apps",
+    description: "Next.js, React, TypeScript, and Node.js developer for bilingual business systems, RBAC dashboards, documented APIs, and AI integrations.",
     url: "https://abdelaziz-sleem.vercel.app/",
-    siteName: "Abdelaziz Sleem Portfolio",
+    siteName: "Abdelaziz Sleem",
     images: [
       {
         url: "https://abdelaziz-sleem.vercel.app/imgs/my-img.jpg",
         width: 848,
         height: 1024,
-        alt: "Abdelaziz Sleem - Fullstack Developer",
+        alt: "Abdelaziz Sleem - Full Stack Developer",
       },
     ],
     locale: "en_US",
+    alternateLocale: ["ar_EG"],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Abdelaziz Sleem | Fullstack Developer | React, Next.js, Node.js Expert",
-    description: "Fullstack Developer specializing in Next.js, React, Node.js, and MongoDB. Explore projects and freelance services.",
+    title: "Abdelaziz Sleem — Arabic-first ERP, dashboards & AI web apps",
+    description: "Full Stack Developer building Arabic-first ERP systems, dashboards, and AI-powered web apps with Next.js, TypeScript, and Node.js.",
     creator: "@AbdelazizSleem",
     images: ["https://abdelaziz-sleem.vercel.app/imgs/my-img.jpg"],
   },
@@ -113,9 +115,9 @@ export default function RootLayout({ children }) {
         alternateName: "عبد العزيز سليم",
         url: `${siteUrl}/`,
         image: `${siteUrl}/imgs/my-img.jpg`,
-        jobTitle: "Fullstack Developer & Software Engineer",
+        jobTitle: "Full Stack Developer & Software Engineer",
         description:
-          "Fullstack Developer with 3+ years of experience building 30+ production web applications using Next.js, React, TypeScript, Node.js, and MongoDB.",
+          "Full Stack Developer with 4+ years of experience building 30+ production web applications, Arabic-first ERP systems, RBAC dashboards, and AI-powered web apps using Next.js, React, TypeScript, Node.js, and MongoDB.",
         email: "mailto:abdelazizsleem957@gmail.com",
         telephone: "+201012105407",
         address: {
@@ -139,7 +141,7 @@ export default function RootLayout({ children }) {
         ],
         sameAs: [
           "https://github.com/AbdelazizSleem01",
-          "https://www.linkedin.com/in/abdelaziz-sleem-600a1027a/",
+          "https://www.linkedin.com/in/abdelaziz-sleem-7ab4593b1/",
           "https://mostaql.com/u/Zezosleen/portfolio",
           "https://www.facebook.com/profile.php?id=100028557526450",
         ],

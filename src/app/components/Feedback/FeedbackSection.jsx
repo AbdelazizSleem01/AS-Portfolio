@@ -5,17 +5,30 @@ import { MessageSquare, Star, Users, Quote } from 'lucide-react';
 import FeedbackForm from './CreateFeedbackForm';
 import FeedbackList from './GetAllFeedback';
 
-export default function FeedbackPage() {
-  const [feedbacks, setFeedbacks] = useState([]);
-  const [stats, setStats] = useState({ total: 0, averageRating: 0 });
+function computeFeedbackStats(feedbacksList) {
+  if (!Array.isArray(feedbacksList) || feedbacksList.length === 0) {
+    return { total: 0, averageRating: 0 };
+  }
+  const total = feedbacksList.length;
+  const averageRating = (
+    feedbacksList.reduce((sum, feedback) => sum + (feedback.rating || 0), 0) / total
+  ).toFixed(1);
+  return { total, averageRating };
+}
+
+export default function FeedbackPage({ initialFeedbacks = [] }) {
+  const [feedbacks, setFeedbacks] = useState(initialFeedbacks);
+  const [stats, setStats] = useState(() => computeFeedbackStats(initialFeedbacks));
 
   useEffect(() => {
+    if (initialFeedbacks.length > 0) return;
+
     fetch('/api/feedback')
       .then(res => res.json())
       .then(data => {
         if (Array.isArray(data)) {
           setFeedbacks(data);
-          calculateStats(data);
+          setStats(computeFeedbackStats(data));
         } else {
           console.error("Expected array but got:", data);
           setFeedbacks([]);
@@ -25,15 +38,10 @@ export default function FeedbackPage() {
         console.error("Error fetching feedback:", err);
         setFeedbacks([]);
       });
-  }, []);
+  }, [initialFeedbacks.length]);
 
   const calculateStats = (feedbacksList) => {
-    if (!Array.isArray(feedbacksList)) return;
-    const total = feedbacksList.length;
-    const averageRating = total > 0
-      ? (feedbacksList.reduce((sum, feedback) => sum + feedback.rating, 0) / total).toFixed(1)
-      : 0;
-    setStats({ total, averageRating });
+    setStats(computeFeedbackStats(feedbacksList));
   };
 
   return (

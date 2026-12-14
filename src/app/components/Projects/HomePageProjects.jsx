@@ -14,15 +14,15 @@ import {
 import ProjectImageCarousel from "./ProjectImageCarousel";
 import ProjectDetailsModal from "./ProjectDetailsModal";
 
-const HomePageProjects = () => {
-  const [projects, setProjects] = useState([]);
-  const [allProjects, setAllProjects] = useState([]);
+const HomePageProjects = ({ initialProjects = [] }) => {
+  const [projects, setProjects] = useState(() => initialProjects.slice(0, 6));
+  const [allProjects, setAllProjects] = useState(initialProjects);
   const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialProjects.length === 0);
   const [showDetails, setShowDetails] = useState(false);
   const [currentProject, setCurrentProject] = useState(null);
   const [displayCount, setDisplayCount] = useState(6);
-  const [hasMore, setHasMore] = useState(false);
+  const [hasMore, setHasMore] = useState(initialProjects.length > 6);
   const [zoomedImage, setZoomedImage] = useState(null);
   const [imageErrors, setImageErrors] = useState({});
 
@@ -42,6 +42,8 @@ const HomePageProjects = () => {
   };
 
   useEffect(() => {
+    if (initialProjects.length > 0) return;
+
     const fetchProjects = async () => {
       try {
         setLoading(true);

@@ -109,7 +109,7 @@ const ContactPage = () => {
     {
       icon: FiMapPin,
       label: 'Location',
-      value: 'Egypt',
+      value: 'Benha, Qalyubia, Egypt',
       href: '#'
     },
     {
@@ -130,7 +130,7 @@ const ContactPage = () => {
     {
       icon: FiLinkedin,
       label: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/abdelaziz-sleem-600a1027a/',
+      href: 'https://www.linkedin.com/in/abdelaziz-sleem-7ab4593b1/',
       color: 'hover:text-blue-600'
     }
   ];

@@ -79,7 +79,7 @@ const Footer = () => {
 
     const socialLinks = [
         { name: 'github', url: 'https://github.com/AbdelazizSleem01', icon: '/imgs/github-f.png', title: "Visit Abdelaziz Sleem's GitHub Profile" },
-        { name: 'linkedin', url: 'https://www.linkedin.com/in/abdelaziz-sleem-600a1027a/', icon: '/imgs/linkedIn-f.png', title: "Visit Abdelaziz Sleem's LinkedIn Profile" },
+        { name: 'linkedin', url: 'https://www.linkedin.com/in/abdelaziz-sleem-7ab4593b1/', icon: '/imgs/linkedIn-f.png', title: "Visit Abdelaziz Sleem's LinkedIn Profile" },
         { name: 'facebook', url: 'https://www.facebook.com/profile.php?id=100028557526450', icon: '/imgs/facebook-f.png', title: "Visit Abdelaziz Sleem's Facebook Profile" }
     ];
 
@@ -210,9 +210,9 @@ const Footer = () => {
                         transition={{ type: 'spring' }}
                     >
                         {[
-                            { icon: <Phone />, text: '+20 01012105407', subtitle: 'Support Number', href: 'tel:+20 01119268163', title: 'Contact Me' },
-                            { icon: <Mail />, text: 'abdelazizsleem957@gmail.com', subtitle: 'Support Email', href: 'mailto:abdelazizsleem957@gmail.com', title: 'Contact Me Via Email' },
-                            { icon: <MapPin />, text: 'Benha, Qalubia, Egypt', subtitle: 'Address', href: '#', title: 'My Location' }
+                            { icon: <Phone />, text: '+20 101 210 5407', subtitle: 'Phone / WhatsApp', href: 'tel:+201012105407', title: 'Contact Me' },
+                            { icon: <Mail />, text: 'abdelazizsleem957@gmail.com', subtitle: 'Email', href: 'mailto:abdelazizsleem957@gmail.com', title: 'Contact Me Via Email' },
+                            { icon: <MapPin />, text: 'Benha, Qalyubia, Egypt', subtitle: 'Location', href: '#', title: 'My Location' }
                         ].map((item, index) => (
                             <motion.div
                                 key={index}
