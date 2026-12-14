@@ -32,10 +32,10 @@ import {
 const DEFAULT_HEADER = {
   title: "Hello, I'm Abdelaziz Sleem",
   description:
-    "👋 Hi, I'm Abdelaziz Sleem, a passionate Full-Stack Developer specializing in crafting modern, user-friendly web experiences. With expertise in frontend technologies like React, Next.js, Tailwind CSS, and TypeScript, I build responsive, high-performance interfaces that delight users. On the backend, I work with Node.js and MongoDB to create scalable, efficient systems that power seamless digital experiences.",
+    "Full Stack Developer building Arabic-first ERP systems, dashboards, and AI-powered web apps with Next.js, TypeScript, and Node.js. I help businesses turn complex workflows into fast, secure, bilingual products — from RBAC dashboards and documented APIs to AI assistants integrated into daily operations.",
   imageUrl: "/imgs/my-img.jpg",
   githubLink: "https://github.com/AbdelazizSleem01",
-  linkedInLink: "https://www.linkedin.com/in/abdelaziz-sleem-7ab4593b1/",
+  linkedInLink: "https://www.linkedin.com/in/abdelaziz-sleem-600a1027a/",
   mostaqlLink: "https://mostaql.com/u/Zezosleen/portfolio",
 };
 
@@ -97,9 +97,9 @@ export default function HomePage() {
 
       const options = {
         strings: [
-          "Full-Stack Developer",
-          "Frontend Developer",
-          "Backend Developer",
+          "Full Stack Developer",
+          "Arabic-First ERP Builder",
+          "AI Web App Developer",
         ],
         typeSpeed: 80,
         backSpeed: 50,
@@ -223,7 +223,7 @@ export default function HomePage() {
           >
             <FiAward className="text-2xl text-primary" />
             <span className="text-sm font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">
-              Available for Freelance
+              Available for select freelance projects · Remote · Egypt
             </span>
           </motion.div>
 
@@ -252,7 +252,7 @@ export default function HomePage() {
             dangerouslySetInnerHTML={{
               __html:
                 selectedHeader?.description ||
-                "Experienced full-stack developer with 4+ years of expertise in Laravel, NestJS, Nuxt.js, Next.js, Android, and some Flutter experience. 🥰",
+                "Full Stack Developer building Arabic-first ERP systems, dashboards, and AI-powered web apps with Next.js, TypeScript, and Node.js.",
             }}
             variants={itemVariants}
           ></motion.p>
@@ -349,7 +349,7 @@ export default function HomePage() {
             >
               <div className="flex items-center justify-center gap-2">
                 <FiGlobe className="text-primary text-xl" />
-                <span className="text-2xl font-bold">3+</span>
+                <span className="text-2xl font-bold">4+</span>
               </div>
               <p className="text-sm text-neutral">Years Experience</p>
             </motion.div>
@@ -362,7 +362,7 @@ export default function HomePage() {
                 <FiLayout className="text-primary text-xl" />
                 <span className="text-2xl font-bold">30+</span>
               </div>
-              <p className="text-sm text-neutral">Projects Done</p>
+              <p className="text-sm text-neutral">Production Web Applications</p>
             </motion.div>
 
             <motion.div
@@ -371,9 +371,9 @@ export default function HomePage() {
             >
               <div className="flex items-center justify-center gap-2">
                 <FiStar className="text-primary text-xl" />
-                <span className="text-2xl font-bold">99%</span>
+                <span className="text-2xl font-bold">95+</span>
               </div>
-              <p className="text-sm text-neutral">Client Satisfaction</p>
+              <p className="text-sm text-neutral">Lighthouse Performance</p>
             </motion.div>
           </motion.div>
         </div>
