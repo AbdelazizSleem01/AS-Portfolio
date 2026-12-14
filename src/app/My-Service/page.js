@@ -1,159 +1,215 @@
 'use client';
-
 import React, { useEffect } from 'react';
-import Link from 'next/link';
 import { motion } from 'framer-motion';
 
-const services = [
-  {
-    icon: '🏥',
-    title: 'Business Dashboards & ERP Systems',
-    arabic: 'أنظمة ERP ولوحات تحكم',
-    description:
-      'Admin panels and operational systems for clinics and businesses: appointments, inventory, orders, invoices, reports, and bilingual Arabic/English interfaces.',
-    points: [
-      'RBAC, roles, and audit-friendly workflows',
-      'Documented REST APIs with Swagger/OpenAPI',
-      'MongoDB, PostgreSQL, Prisma, and Supabase',
-      'Phased delivery: start with the highest-value workflow',
-    ],
-  },
-  {
-    icon: '🌍',
-    title: 'Arabic-First Web Applications',
-    arabic: 'تطبيقات ويب عربية أولًا',
-    description:
-      'Next.js and React products designed RTL-first for Arabic-speaking users, with responsive UI, strong SEO, fast loading, and clean component systems.',
-    points: [
-      'Next.js App Router, React, and TypeScript',
-      'Tailwind CSS and shadcn/ui component systems',
-      'Arabic search, RTL/LTR layouts, and accessibility',
-      'Core Web Vitals and performance optimization',
-    ],
-  },
-  {
-    icon: '🤖',
-    title: 'AI Integrations for Real Workflows',
-    arabic: 'دمج الذكاء الاصطناعي في العمل اليومي',
-    description:
-      'OpenAI, Gemini, and DeepSeek integrations that support real operations: assistants, smart templates, document workflows, scoring, and automation.',
-    points: [
-      'Arabic/English AI assistants',
-      'Access control tied to user roles',
-      'Human review where accuracy matters',
-      'Integration into existing dashboards and APIs',
-    ],
-  },
-];
 
 export default function ServicesPage() {
-  useEffect(() => {
-    document.title = 'Services | Abdelaziz Sleem — Full Stack Developer';
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute(
-        'content',
-        'Arabic-first ERP systems, dashboards, clinic platforms, and AI-powered web applications with Next.js, TypeScript, and Node.js.'
-      );
-    document
-      .querySelector('meta[name="keywords"]')
-      ?.setAttribute(
-        'content',
-        'ERP dashboards, clinic management system, Arabic RTL web apps, Next.js developer, AI integration, Node.js, TypeScript'
-      );
-  }, []);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.2, delayChildren: 0.3 },
-    },
-  };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100 } },
-  };
+    useEffect(() => {
+        document.title = `My Service | ${process.env.NEXT_PUBLIC_META_TITLE}`;
+        document
+            .querySelector('meta[name="description"]')
+            ?.setAttribute(
+                'content',
+                `Discover my services at ${process.env.NEXT_PUBLIC_META_TITLE}`
+            );
+        // kaywords
+        document.querySelector('meta[name="keywords"]')
+            ?.setAttribute(
+                'content',
+                'web development, software development, graphic design, digital marketing, business development'
+            );
+    }, []);
 
-  return (
-    <div className="min-h-screen bg-base-100 px-4 py-20 sm:px-8 lg:px-16 mt-8">
-      <motion.div
-        className="mb-16 text-center"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        <motion.h1 className="mb-4 text-5xl font-bold text-primary" variants={itemVariants}>
-          My Services
-        </motion.h1>
-        <motion.p className="mx-auto max-w-3xl text-lg leading-relaxed text-neutral" variants={itemVariants}>
-          I&apos;m Abdelaziz Sleem, a Full Stack Developer building Arabic-first
-          ERP systems, dashboards, clinic platforms, and AI-powered web apps
-          with Next.js, TypeScript, and Node.js.
-        </motion.p>
-        <motion.p
-          dir="rtl"
-          lang="ar"
-          className="mx-auto mt-4 max-w-3xl text-lg leading-loose text-neutral"
-          variants={itemVariants}
-        >
-          أبني أنظمة ERP ولوحات تحكم ومنصات عيادات وتطبيقات ويب مدعومة
-          بالذكاء الاصطناعي، بواجهات عربية RTL احترافية.
-        </motion.p>
-      </motion.div>
 
-      <motion.div
-        className="grid grid-cols-1 gap-8 md:grid-cols-3"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {services.map((service) => (
-          <motion.article
-            key={service.title}
-            className="rounded-2xl border border-base-300 bg-base-100 p-8 shadow-lg transition-all hover:border-primary"
-            variants={itemVariants}
-            whileHover={{ scale: 1.03, boxShadow: '0px 10px 30px rgba(0, 0, 0, 0.2)' }}
-          >
-            <div className="mb-4 text-4xl" aria-hidden="true">
-              {service.icon}
-            </div>
-            <h2 className="mb-2 text-2xl font-bold text-primary">{service.title}</h2>
-            <p dir="rtl" lang="ar" className="mb-4 text-right font-semibold text-neutral">
-              {service.arabic}
-            </p>
-            <p className="mb-5 leading-relaxed text-neutral">{service.description}</p>
-            <ul className="list-inside list-disc space-y-2 text-neutral">
-              {service.points.map((point) => (
-                <li key={point}>{point}</li>
-              ))}
-            </ul>
-          </motion.article>
-        ))}
-      </motion.div>
 
-      <motion.div
-        className="mx-auto mt-14 max-w-3xl rounded-3xl border border-primary/20 bg-primary/5 p-8 text-center"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-      >
-        <h2 className="text-2xl font-bold text-base-content">
-          Start with one workflow, then expand
-        </h2>
-        <p className="mt-3 leading-relaxed text-neutral">
-          Most projects work best in phases: a focused first release, real user
-          feedback, then the next module. Tell me the workflow that costs your
-          team the most time today.
-        </p>
-        <Link
-          href="/ContactMe"
-          className="mt-6 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-primary to-secondary px-7 py-3.5 font-semibold text-white transition hover:opacity-90"
-        >
-          Start a Project
-        </Link>
-      </motion.div>
-    </div>
-  );
+    // Animation variants
+    const containerVariants = {
+        hidden: { opacity: 0 },
+        visible: {
+            opacity: 1,
+            transition: { staggerChildren: 0.2, delayChildren: 0.3 }
+        }
+    };
+
+    const itemVariants = {
+        hidden: { opacity: 0, y: 20 },
+        visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100 } }
+    };
+
+    const hoverVariants = {
+        hover: { scale: 1.05, boxShadow: '0px 10px 30px rgba(0, 0, 0, 0.2)' }
+    };
+
+    return (
+        <div className="min-h-screen bg-base-100 py-20 px-4 sm:px-8 lg:px-16 mt-8">
+            {/* Header Section */}
+            <motion.div
+                className="text-center mb-16"
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+            >
+                <motion.h1
+                    className="text-5xl font-bold text-primary mb-4"
+                    variants={itemVariants}
+                >
+                    My Services
+                </motion.h1>
+                <motion.p
+                    className="text-lg text-neutral max-w-2xl mx-auto"
+                    variants={itemVariants}
+                >
+                    Hi, I'm Abdelaziz Sleem, a passionate Fullstack Developer with a focus on Frontend Development. I specialize in crafting responsive, user-friendly websites and applications using modern technologies.
+                </motion.p>
+            </motion.div>
+
+            {/* Services Grid */}
+            <motion.div
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+            >
+                {/* Service Card 1: Frontend Development */}
+                <motion.div
+                    className="bg-base-100 p-8 rounded-lg shadow-lg border border-base-300 hover:border-primary transition-all"
+                    variants={itemVariants}
+                    whileHover="hover"
+                >
+                    <motion.p
+                        className="text-4xl text-primary mb-4 hover:cursor-pointer"
+                        whileHover={{ translateX: 10, transition: { duration: 0.5 } }}
+                    >
+                        💻
+                    </motion.p>
+                    <h2 className="text-2xl font-bold text-primary mb-4">Frontend Development</h2>
+                    <p className="text-neutral mb-4">
+                        I create stunning, responsive, and user-friendly interfaces using modern technologies like <strong>React</strong>, <strong>Next.js</strong>, <strong>Tailwind CSS</strong>, and <strong>Bootstrap</strong>.
+                    </p>
+                    <ul className="list-disc list-inside text-neutral">
+                        <li>Responsive Design</li>
+                        <li>UI/UX Optimization</li>
+                        <li>Component Libraries Integration</li>
+                    </ul>
+                </motion.div>
+
+                {/* Service Card 2: Backend Development */}
+                <motion.div
+                    className="bg-base-100 p-8 rounded-lg shadow-lg border border-base-300 hover:border-primary transition-all"
+                    variants={itemVariants}
+                    whileHover="hover"
+                >
+                    <motion.div
+                        className="text-4xl text-primary mb-4 hover:cursor-pointer"
+                        whileHover={{ translateX: 10, transition: { duration: 0.5 } }}
+                    >
+                        🛠️
+                    </motion.div>
+                    <h2 className="text-2xl font-bold text-primary mb-4">Backend Development</h2>
+                    <p className="text-neutral mb-4">
+                        I build robust and scalable backend systems using <strong>Node.js</strong> and <strong>MongoDB</strong>, ensuring seamless data management and API integrations.
+                    </p>
+                    <ul className="list-disc list-inside text-neutral">
+                        <li>RESTful APIs</li>
+                        <li>Database Design</li>
+                        <li>Authentication & Security</li>
+                    </ul>
+                </motion.div>
+
+                {/* Service Card 3: Fullstack Development */}
+                <motion.div
+                    className="bg-base-100 p-8 rounded-lg shadow-lg border border-base-300 hover:border-primary transition-all"
+                    variants={itemVariants}
+                    whileHover="hover"
+                >
+                    <motion.div
+                        className="text-4xl text-primary mb-4 hover:cursor-pointer"
+                        whileHover={{ translateX: 10, transition: { duration: 0.5 } }}
+                    >
+                        🌐
+                    </motion.div>
+                    <h2 className="text-2xl font-bold text-primary mb-4">Fullstack Development</h2>
+                    <p className="text-neutral mb-4">
+                        I deliver end-to-end solutions, combining frontend and backend expertise to build complete web applications tailored to your needs.
+                    </p>
+                    <ul className="list-disc list-inside text-neutral">
+                        <li>End-to-End Solutions</li>
+                        <li>Performance Optimization</li>
+                        <li>Deployment & Maintenance</li>
+                    </ul>
+                </motion.div>
+
+                {/* Service Card 4: UI/UX Design */}
+                <motion.div
+                    className="bg-base-100 p-8 rounded-lg shadow-lg border border-base-300 hover:border-primary transition-all"
+                    variants={itemVariants}
+                    whileHover="hover"
+                >
+                    <motion.div
+                        className="text-4xl text-primary mb-4 hover:cursor-pointer"
+                        whileHover={{ translateX: 10, transition: { duration: 0.5 } }}
+                    >
+                        🎨
+                    </motion.div>
+                    <h2 className="text-2xl font-bold text-primary mb-4">UI/UX Design</h2>
+                    <p className="text-neutral mb-4">
+                        I design intuitive and visually appealing interfaces using tools like <strong>Figma</strong> and integrate them seamlessly into your application.
+                    </p>
+                    <ul className="list-disc list-inside text-neutral">
+                        <li>Wireframing & Prototyping</li>
+                        <li>User-Centered Design</li>
+                        <li>Interactive Components</li>
+                    </ul>
+                </motion.div>
+
+                {/* Service Card 5: Freelance Consulting */}
+                <motion.div
+                    className="bg-base-100 p-8 rounded-lg shadow-lg border border-base-300 hover:border-primary transition-all"
+                    variants={itemVariants}
+                    whileHover="hover"
+                >
+                    <motion.div
+                        className="text-4xl text-primary mb-4 hover:cursor-pointer"
+                        whileHover={{ translateX: 10, transition: { duration: 0.5 } }}
+                    >
+                        📈
+                    </motion.div>
+                    <h2 className="text-2xl font-bold text-primary mb-4">Freelance Consulting</h2>
+                    <p className="text-neutral mb-4">
+                        I provide expert advice and guidance to help you achieve your goals, whether it's building a new project or improving an existing one.
+                    </p>
+                    <ul className="list-disc list-inside text-neutral">
+                        <li>Project Planning</li>
+                        <li>Technical Guidance</li>
+                        <li>Freelance Strategies</li>
+                    </ul>
+                </motion.div>
+
+                {/* Service Card 6: Custom Solutions */}
+                <motion.div
+                    className="bg-base-100 p-8 rounded-lg shadow-lg border border-base-300 hover:border-primary transition-all"
+                    variants={itemVariants}
+                    whileHover="hover"
+                >
+                    <motion.div
+                        className="text-4xl text-primary mb-4 hover:cursor-pointer"
+                        whileHover={{ translateX: 10, transition: { duration: 0.5 } }}
+                    >
+                        🔧
+                    </motion.div>
+                    <h2 className="text-2xl font-bold text-primary mb-4">Custom Solutions</h2>
+                    <p className="text-neutral mb-4">
+                        I create custom solutions tailored to your unique requirements, ensuring your project stands out in the market.
+                    </p>
+                    <ul className="list-disc list-inside text-neutral">
+                        <li>Tailored Development</li>
+                        <li>Innovative Features</li>
+                        <li>Scalable Architecture</li>
+                    </ul>
+                </motion.div>
+            </motion.div>
+        </div>
+    );
 }

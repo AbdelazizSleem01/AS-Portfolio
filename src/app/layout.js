@@ -11,10 +11,10 @@ import ClientOverlays from "./components/ClientOverlays";
 
 export const metadata = {
   title: {
-    default: "Abdelaziz Sleem | Full Stack Developer — Next.js, TypeScript, Node.js",
-    template: "%s | Abdelaziz Sleem — Full Stack Developer",
+    default: "Abdelaziz Sleem | Fullstack Developer | React, Next.js, Node.js Expert",
+    template: "%s | Abdelaziz Sleem — Fullstack Developer",
   },
-  description: "Full Stack Developer building Arabic-first ERP systems, dashboards, and AI-powered web apps with Next.js, TypeScript, and Node.js. 4+ years and 30+ production web applications.",
+  description: "Abdelaziz Sleem is a Fullstack Developer specializing in Next.js, React, TypeScript, Node.js, and MongoDB. Explore 30+ projects, technical articles, and hire a freelance software engineer.",
   applicationName: "Abdelaziz Sleem Portfolio",
   metadataBase: new URL("https://abdelaziz-sleem.vercel.app"),
   alternates: {
@@ -26,7 +26,7 @@ export const metadata = {
   keywords: [
     "Abdelaziz Sleem",
     "عبد العزيز سليم",
-    "Full Stack Developer",
+    "Fullstack Developer",
     "Freelance Developer",
     "Next.js Developer",
     "React Developer",
@@ -35,10 +35,7 @@ export const metadata = {
     "TypeScript Developer",
     "Frontend Development",
     "Backend Development",
-    "Full Stack Developer Egypt",
-    "Arabic-first ERP Developer",
-    "Clinic Management System Developer",
-    "AI Web App Developer",
+    "Fullstack Developer Egypt",
     "Web Performance Optimization",
   ],
   authors: [{
@@ -67,8 +64,8 @@ export const metadata = {
   },
   manifest: '/site.webmanifest',
   openGraph: {
-    title: "Abdelaziz Sleem — Arabic-first ERP, dashboards & AI web apps",
-    description: "Next.js, React, TypeScript, and Node.js developer for bilingual business systems, RBAC dashboards, documented APIs, and AI integrations.",
+    title: "Abdelaziz Sleem | Fullstack Developer | React, Next.js, Node.js Expert",
+    description: "Fullstack Developer specializing in Next.js, React, Node.js, and MongoDB. Explore projects, experience, and freelance services.",
     url: "https://abdelaziz-sleem.vercel.app/",
     siteName: "Abdelaziz Sleem Portfolio",
     images: [
@@ -76,7 +73,7 @@ export const metadata = {
         url: "https://abdelaziz-sleem.vercel.app/imgs/my-img.jpg",
         width: 848,
         height: 1024,
-        alt: "Abdelaziz Sleem - Full Stack Developer",
+        alt: "Abdelaziz Sleem - Fullstack Developer",
       },
     ],
     locale: "en_US",
@@ -84,8 +81,8 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Abdelaziz Sleem — Arabic-first ERP, dashboards & AI web apps",
-    description: "Next.js, React, TypeScript, and Node.js developer for bilingual business systems, RBAC dashboards, documented APIs, and AI integrations.",
+    title: "Abdelaziz Sleem | Fullstack Developer | React, Next.js, Node.js Expert",
+    description: "Fullstack Developer specializing in Next.js, React, Node.js, and MongoDB. Explore projects and freelance services.",
     creator: "@AbdelazizSleem",
     images: ["https://abdelaziz-sleem.vercel.app/imgs/my-img.jpg"],
   },
@@ -116,9 +113,9 @@ export default function RootLayout({ children }) {
         alternateName: "عبد العزيز سليم",
         url: `${siteUrl}/`,
         image: `${siteUrl}/imgs/my-img.jpg`,
-        jobTitle: "Full Stack Developer",
+        jobTitle: "Fullstack Developer & Software Engineer",
         description:
-          "Full Stack Developer with 4+ years of experience building Arabic-first ERP systems, dashboards, and AI-powered web applications using Next.js, React, TypeScript, Node.js, MongoDB, and PostgreSQL.",
+          "Fullstack Developer with 3+ years of experience building 30+ production web applications using Next.js, React, TypeScript, Node.js, and MongoDB.",
         email: "mailto:abdelazizsleem957@gmail.com",
         telephone: "+201012105407",
         address: {
@@ -139,13 +136,6 @@ export default function RootLayout({ children }) {
           "REST APIs",
           "Web Performance Optimization",
           "Web Security",
-          "Arabic-first RTL Interfaces",
-          "ERP Dashboards",
-          "Clinic Management Systems",
-          "AI Integrations",
-          "PostgreSQL",
-          "Prisma",
-          "Supabase",
         ],
         sameAs: [
           "https://github.com/AbdelazizSleem01",
@@ -160,7 +150,7 @@ export default function RootLayout({ children }) {
         name: "Abdelaziz Sleem Portfolio",
         url: `${siteUrl}/`,
         description:
-          "Official portfolio of Abdelaziz Sleem, Full Stack Developer building Arabic-first ERP systems, dashboards, and AI-powered web apps.",
+          "Official portfolio of Abdelaziz Sleem, Fullstack Developer specializing in React, Next.js, Node.js, and MongoDB.",
         publisher: { "@id": `${siteUrl}/#person` },
         inLanguage: "en-US",
       },
@@ -172,10 +162,10 @@ export default function RootLayout({ children }) {
         provider: { "@id": `${siteUrl}/#person` },
         areaServed: "Worldwide",
         serviceType: [
-          "Business Dashboards & ERP Systems",
-          "Arabic-First Web Applications",
-          "AI Integrations for Business Workflows",
-          "Clinic and Healthcare Platforms",
+          "Full-Stack Web Development",
+          "Frontend Engineering (Next.js & React)",
+          "Backend & API Architecture (Node.js & MongoDB)",
+          "Performance & Security Optimization",
         ],
       },
     ],

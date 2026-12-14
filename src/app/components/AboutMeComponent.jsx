@@ -74,9 +74,9 @@ const AboutMeComponent = () => {
   ];
 
   const stats = [
-    { number: "4+", label: "Years Experience", icon: FiAward },
-    { number: "30+", label: "Production Web Applications", icon: FiGlobe },
-    { number: "6", label: "Healthcare Brands Unified", icon: FiHeart }
+    { number: "3+", label: "Years Experience", icon: FiAward },
+    { number: "12+", label: "Projects Completed", icon: FiGlobe },
+    { number: "99%", label: "Client Satisfaction", icon: FiHeart }
   ];
 
   return (
@@ -115,7 +115,7 @@ const AboutMeComponent = () => {
               </h2>
             </motion.div>
             <p className="text-xl text-base-content/70 max-w-2xl mx-auto mb-6">
-              Arabic-first ERP systems, dashboards, and AI-powered web apps
+              Passionate developer crafting digital experiences that make a difference
             </p>
             <div className="w-32 h-1.5 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full" />
           </motion.div>
@@ -172,13 +172,13 @@ const AboutMeComponent = () => {
                       <div className="p-2 bg-gradient-to-r from-primary to-secondary rounded-lg">
                         <FiAward className="text-xl text-base-100" />
                       </div>
-                      <h3 className="text-xl sm:text-2xl font-bold text-base-content">Full Stack Developer</h3>
+                      <h3 className="text-xl sm:text-2xl font-bold text-base-content">Fullstack Developer</h3>
                     </div>
 
                     <p className="text-sm sm:text-base leading-relaxed text-base-content/80">
-                      I'm <span className="font-bold text-primary">Abdelaziz Sleem</span>, a{" "}
-                      <span className="font-bold text-primary">Full Stack Developer</span> specializing in Next.js, React, TypeScript, Node.js, and MongoDB.
-                      I build production business systems — medical platforms, ERP dashboards, e-learning products, and e-commerce workflows — with Arabic-first/RTL experiences, role-based access, documented REST APIs, and strong performance.
+                      Hi, I'm <span className="font-bold text-primary">Abdelaziz Sleem</span>, a passionate{" "}
+                      <span className="font-bold text-primary">Fullstack Developer</span> with expertise in modern web technologies.
+                      I specialize in creating responsive, performant applications that deliver exceptional user experiences.
                     </p>
 
                     <div className="grid gap-3 mt-5">
@@ -188,7 +188,7 @@ const AboutMeComponent = () => {
                         </div>
                         <div className="flex-1 text-sm sm:text-base text-left">
                           <span className="font-bold text-base-content block sm:inline sm:mr-2">Frontend:</span>
-                          <span className="text-base-content/75">Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui, RTL/LTR</span>
+                          <span className="text-base-content/75">React, Next.js, TypeScript, Tailwind CSS</span>
                         </div>
                       </div>
                       <div className="flex items-start sm:items-center gap-3 p-3.5 sm:p-4 bg-base-100 rounded-2xl border border-base-300/60 shadow-sm transition-all hover:border-primary/30">
@@ -197,7 +197,7 @@ const AboutMeComponent = () => {
                         </div>
                         <div className="flex-1 text-sm sm:text-base text-left">
                           <span className="font-bold text-base-content block sm:inline sm:mr-2">Backend:</span>
-                          <span className="text-base-content/75">Node.js, Express, REST APIs, Swagger/OpenAPI, JWT, RBAC, Stripe</span>
+                          <span className="text-base-content/75">Node.js, MongoDB, REST APIs</span>
                         </div>
                       </div>
                       <div className="flex items-start sm:items-center gap-3 p-3.5 sm:p-4 bg-base-100 rounded-2xl border border-base-300/60 shadow-sm transition-all hover:border-primary/30">
@@ -205,8 +205,8 @@ const AboutMeComponent = () => {
                           <FiLayout className="text-xl sm:text-2xl" />
                         </div>
                         <div className="flex-1 text-sm sm:text-base text-left">
-                          <span className="font-bold text-base-content block sm:inline sm:mr-2">Data & Tools:</span>
-                          <span className="text-base-content/75">MongoDB, PostgreSQL, Prisma, Supabase, Git, Postman</span>
+                          <span className="font-bold text-base-content block sm:inline sm:mr-2">Tools:</span>
+                          <span className="text-base-content/75">DaisyUI, ShadCn, Git, Figma</span>
                         </div>
                       </div>
                     </div>
@@ -248,11 +248,12 @@ const AboutMeComponent = () => {
                   <div className="p-2 bg-primary/20 rounded-lg">
                     <FiUser className="text-primary text-xl" />
                   </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-base-content">How I Work</h3>
+                  <h3 className="text-lg sm:text-xl font-bold text-base-content">My Vision</h3>
                 </div>
                 <p className="text-sm sm:text-base text-base-content/80 leading-relaxed">
-                  I care about shipping <span className="font-bold text-primary">maintainable software that solves a real operational problem</span>, not just adding features.
-                  Recent work includes MAHER, an AI-powered clinical assistant, and a multi-brand healthcare portal with a custom CMS, granular permissions, and documented APIs.
+                  I aspire to become a <span className="font-bold text-primary">leading influencer</span> in the tech industry,
+                  delivering innovative solutions while mentoring the next generation of developers through open-source contributions
+                  and knowledge sharing.
                 </p>
               </motion.div>
 
